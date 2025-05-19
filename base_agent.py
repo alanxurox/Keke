@@ -1,6 +1,5 @@
 import asyncio
 from agents import Agent, Runner, TResponseInputItem, Tool
-from models import MessageRecord
 from dotenv import load_dotenv
 from typing import List, Callable, Optional
 
@@ -23,12 +22,10 @@ class BaseAgent(Agent):
         self.chat_history: list[TResponseInputItem] = []
         self.is_processing = False
 
-    async def run(self, text: str = None, message_records: list[MessageRecord] = None) -> str:
+    async def run(self, text: str = None, chat_history: list[TResponseInputItem] = None) -> str:
         self.is_processing = True
-        if message_records:
-            for message_record in message_records:
-                self.chat_history.append(
-                    {"role": "user", "content": message_record.message})
+        if chat_history:
+            self.chat_history = chat_history
         elif text:
             self.chat_history.append({"role": "user", "content": text})
         else:

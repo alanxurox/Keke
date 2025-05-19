@@ -1,6 +1,8 @@
-from models import MessageRecord
+from group_chat import MessageRecord, GroupChat
+from base_agent import BaseAgent
 from agents import function_tool
 import time
+import asyncio
 
 
 @function_tool
@@ -33,9 +35,28 @@ Whenever you reply, specify the receiver of the message in the message record.
 output_type: MessageRecord
 sender: str = "system"
 message: str = "the message content"
-receivers: List[str] = receiver_names (you can chose from "human" or "specific_agent_name")
+receivers: List[str] = receiver_names (you can chose from "user" or "specific_agent_name")
 
 """
 
 agent_instructions = [
     {"name": "system", "instructions": SYSTEM_INSTRUCTIONS, "output_type": MessageRecord, "tools": [add_reminder]}]
+
+
+async def main():
+    chat = GroupChat("AI Collaboration Room")
+    chat.chat_logging = True
+    chat.start()
+
+    for agent_instruction in agent_instructions:
+        chat.add_agent(BaseAgent(**agent_instruction))
+
+    try:
+        # Wait for the input task to complete (when user types 'exit')
+        should_exit = await chat.should_stop
+    finally:
+        chat.stop()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

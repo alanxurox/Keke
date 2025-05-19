@@ -3,8 +3,29 @@ import re
 import asyncio
 from pprint import pprint
 from base_agent import BaseAgent
-from models import MessageRecord
-from agent_instructions import agent_instructions
+from datetime import datetime
+from pydantic import BaseModel, Field
+from agents import TResponseInputItem
+
+
+class MessageRecord(BaseModel):
+    """A message record in the group chat.
+
+    Attributes:
+        sender: The ID of the message sender
+        message: The content of the message
+        timestamp: When the message was sent
+        receivers: List of agent IDs mentioned in the message, must be "user" or "system" or a valid agent ID
+        readers: List of agent IDs that have read the message
+    """
+    sender: str
+    message: str
+    timestamp: str = Field(default_factory=lambda: datetime.now().isoformat())
+    receivers: List[str] = Field(default_factory=list)
+    readers: List[str] = Field(default_factory=list)
+
+    class Config:
+        arbitrary_types_allowed = True
 
 
 class GroupChat:
@@ -41,7 +62,7 @@ class GroupChat:
         message_record: MessageRecord = MessageRecord(
             sender="system",
             message=f"System: {message} @all",
-            receivers=["human", "system"],
+            receivers=["user", "system"],
         )
 
         self._send_to_chat(message_record)
@@ -64,21 +85,21 @@ class GroupChat:
                 f"[LOG] From {message_record.sender} to {message_record.receivers}: {message_record.message}")
         return True
 
-    def _send_to_human(self, message_records: List[MessageRecord]):
-        """Parse the messages records and send the message to the human."""
+    def _send_to_user(self, message_records: List[MessageRecord]):
+        """Parse the messages records and send the message to the user."""
         # Clear the prompt by printing a newline and backspace
         print("\r", end="", flush=True)
         for message_record in message_records:
-            message = message_record.message.replace("@human", "").strip()
+            message = message_record.message.replace("@user", "").strip()
             print(message)  # Print message without newline before
-        self._read_message_records("human", message_records)
+        self._read_message_records("user", message_records)
         # Restore the prompt
         print("> ", end="", flush=True)
 
-    def human_input(self, text: str):
-        """Send the message from the human to the group chat. Wrap the message with @system to mention the system agent."""
+    def user_input(self, text: str):
+        """Send the message from the user to the group chat. Wrap the message with @system to mention the system agent."""
         message: MessageRecord = MessageRecord(
-            sender="human",
+            sender="user",
             message=text,
             receivers=["system"],
         )
@@ -118,7 +139,12 @@ class GroupChat:
             agent = self.agents.get(agent_id)
             if agent:
                 try:
-                    message = await agent.run(message_records=message_records)
+                    # parse message_records to chat_history
+                    chat_history: List[TResponseInputItem] = []
+                    for records in message_records:
+                        chat_history.append(
+                            {"role": records.sender, "content": records.message})
+                    message = await agent.run(chat_history=chat_history)
                     self._send_to_chat(message)
                     self._read_message_records(agent_id, message_records)
 
@@ -139,10 +165,10 @@ class GroupChat:
         """Continuously scan for idle agents and send them unread messages."""
         while self.running:
 
-            # TODO: change it from continuously checking to only when the human sends a message
-            unread_messages = self._find_unread_messages("human")
+            # TODO: change it from continuously checking to only when the user sends a message
+            unread_messages = self._find_unread_messages("user")
             if unread_messages:
-                self._send_to_human(unread_messages)
+                self._send_to_user(unread_messages)
             await asyncio.sleep(1)
 
             for agent_id, agent in self.agents.items():
@@ -155,8 +181,8 @@ class GroupChat:
             # Sleep for a short period before checking again
             await asyncio.sleep(1)
 
-    async def handle_human_input(self):
-        """Handle continuous human input in an asynchronous way."""
+    async def handle_user_input(self):
+        """Handle continuous user input in an asynchronous way."""
         print("\nWelcome to the AI Collaboration Room! Type your messages and press Enter to send.")
         print("Type 'CHAT' to print the chat history.")
         print("Type 'LOG' to toggle logging.")
@@ -190,8 +216,8 @@ class GroupChat:
                     continue
                 else:
                     # Send the message to the chat
-                    self.human_input(user_input)
-                    # Note: prompt is restored in _send_to_human after agent response
+                    self.user_input(user_input)
+                    # Note: prompt is restored in _send_to_user after agent response
 
             except KeyboardInterrupt:
                 return True
@@ -206,28 +232,9 @@ class GroupChat:
         if not self.running:
             self.running = True
             asyncio.create_task(self._check_unread_messages())
-            self.should_stop = asyncio.create_task(self.handle_human_input())
+            self.should_stop = asyncio.create_task(self.handle_user_input())
 
     def stop(self):
         """Stop the group chat service."""
         self.running = False
         self.reminder_manager.stop()
-
-
-async def main():
-    chat = GroupChat("AI Collaboration Room")
-    chat.chat_logging = True
-    chat.start()
-
-    for agent_instruction in agent_instructions:
-        chat.add_agent(BaseAgent(**agent_instruction))
-
-    try:
-        # Wait for the input task to complete (when user types 'exit')
-        should_exit = await chat.should_stop
-    finally:
-        chat.stop()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
