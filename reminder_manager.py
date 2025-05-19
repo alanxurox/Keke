@@ -156,16 +156,14 @@ def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, 
             reminder.checked = new_checked_state
             updated = True
             break
-
-    # Sort reminders by due date and checked state
-    reminders.sort(key=lambda x: (x.checked, x.due_str))
-
+    # TODO: Sort reminders by due date and checked state, fix error
+    # reminders.sort(key=lambda x: (x.checked, x.due_str))
     if updated:
         save_reminders_to_markdown(reminders)
     return updated
 
 
-def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) -> bool:
+def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) -> str:
     """
     Adds a reminder to the reminder file at the beginning of the list.
     Args:
@@ -178,6 +176,7 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     """
     reminders = get_reminders()
     new_reminder = Reminder(
+        id=datetime.datetime.now().strftime("%Y%m%d%H%M%S"),
         task=task_description,
         due_str=due_datetime_str,
         agent_id=agent_id,
@@ -188,7 +187,7 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     reminders.insert(0, new_reminder)
     save_reminders_to_markdown(reminders)
     print(f"Reminder added: '{task_description}' with ID {new_reminder.id}")
-    return True
+    return new_reminder.id
 
 
 class ReminderMonitor:
@@ -228,10 +227,9 @@ class ReminderMonitor:
                                     reminder.due_str, "%Y-%m-%d %H:%M")
                                 if now >= due_time:
                                     notify_user(reminder)
+                                    print(f'id: {reminder.id}')
                                     update_reminder(
                                         reminder.id, ReminderStatus.TRIGGERED)
-                                    print(
-                                        f"Reminder '{reminder.task}' triggered. Use 'finish' command to mark as done.")
                             except ValueError:
                                 print(
                                     f"Warning: Could not parse due date for reminder: {reminder.task}")
