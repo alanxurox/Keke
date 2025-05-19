@@ -24,37 +24,38 @@ class Reminder:
         task: The description of the reminder.
         due_str: The due date and time of the reminder in the format "YYYY-MM-DD HH:MM"
         status: The status of the reminder. Can be "pending", "triggered", "finished", "cancelled"
-        condition: The condition of the reminder. Can be "on_time", "late", "missed"
+        agent_id: the recipient of the reminder, Can be "user", "system", or "agent_id" (if given). Default is "user"
     """
 
-    def __init__(self, id: str, task: str, due_str: str, status: str, condition: str):
-        self.checked = False
+    def __init__(self, checked: bool = False, id: str | None = None, task: str | None = None, due_str: str | None = None, status: str | None = None, agent_id: str | None = None):
+        self.checked = checked
         self.id = id
         self.task = task
         self.due_str = due_str
         self.status = ReminderStatus(status)
-        self.condition = condition
+        self.agent_id = agent_id
 
 
 def parse_reminder_line(line: str) -> Reminder | None:
     """
     Parses a single line from the reminder file.
 
-    # Format: - [ ] | ID | Task Description | Due DateTime (YYYY-MM-DD HH:MM) | Status | Condition
-    # Example: - [ ] | 1234567890 | Buy groceries | 2023-01-01 12:00 | pending | 
+    # Format: - [ ] | ID | Task Description | Due DateTime (YYYY-MM-DD HH:MM) | Status | Agent_ID
+    # Example: - [ ] | 1234567890 | Buy groceries | 2023-01-01 12:00 | pending | user
 
     """
     match = re.match(
-        r"- \[( |x)\] \| (.*?) \| (.*?) \| (.*?) \| (.*?)( \| (.*?))?$", line)
+        r"- \[( |x)\] \| (.*?) \| (.*?) \| (.*?) \| (.*?)(?:\s*\|\s*(.*?))?$", line)
 
     if match:
         parts = [p.strip() for p in match.groups()]
         return Reminder(
+            checked=parts[0] == "x",
             id=parts[1],
             task=parts[2],
             due_str=parts[3],
-            status=parts[4],
-            condition=parts[5]
+            agent_id=parts[4] if parts[4] else "user",
+            status=parts[5] if parts[5] else "pending"
         )
     return None
 
@@ -103,12 +104,13 @@ def save_reminders_to_markdown(reminders: List[Reminder]) -> bool:
     """
     Saves a list of reminders into a markdown file following the format
 
-    # Format:  - [ ] | ID | Task Description | Due DateTime (YYYY-MM-DD HH:MM) | Status | Condition
+    # Format:  - [ ] | ID | Task Description | Due DateTime (YYYY-MM-DD HH:MM) | Status | agent_id
     """
 
     header = "# Reminders\n\n"
     body = "\n".join(
-        [f"- [{'x' if reminder.checked else ' '}] | {reminder.id} | {reminder.task} | {reminder.due_str} | {reminder.status.value} | {reminder.condition}" for reminder in reminders])
+        [f"- [{'x' if reminder.checked else ' '}] | {reminder.id} | {reminder.task} | {reminder.due_str} | {reminder.agent_id} | {reminder.status.value}" for reminder in reminders])
+
     try:
         with open(REMINDER_FILE_PATH, "w") as f:
             f.write(header + body)
@@ -160,7 +162,7 @@ def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, 
     return updated
 
 
-def add_reminder(task_description: str, due_datetime_str: str) -> bool:
+def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) -> bool:
     """
     Adds a reminder to the reminder file.
     Args:
@@ -173,7 +175,7 @@ def add_reminder(task_description: str, due_datetime_str: str) -> bool:
     ensure_reminder_file_exists()
 
     reminder_id = str(uuid.uuid4().hex[:10])  # Shorter unique ID
-    new_reminder_line = f"\n- [ ] | {reminder_id} | {task_description} | {due_datetime_str} | pending | none \n"
+    new_reminder_line = f"\n- [ ] | {reminder_id} | {task_description} | {due_datetime_str} | {agent_id} | pending \n"
 
     with open(REMINDER_FILE_PATH, "a") as f:
         f.write(new_reminder_line)
@@ -239,30 +241,14 @@ class ReminderMonitor:
                 time.sleep(1)
 
 
-# Create a global monitor instance
-reminder_monitor = ReminderMonitor()
-
-
-def main_monitor():
-    """Start the reminder monitor in a separate thread."""
-    try:
-        reminder_monitor.start()
-        # Keep the main thread alive
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        reminder_monitor.stop()
-        print("\nReminder monitor stopped.")
-
-
 def display_menu():
     """Display the main menu options."""
     print("\n=== Reminder Manager ===")
-    print("add. Add new reminder")
-    print("list. List all reminders")
-    print("finish. Mark reminder as finished")
-    print("cancel. Cancel reminder")
-    print("exit. Exit")
+    print("<add> Add new reminder")
+    print("<list> List all reminders")
+    print("<finish> Mark reminder as finished")
+    print("<cancel> Cancel reminder")
+    print("<exit> Exit")
     print("=====================")
 
 
@@ -310,7 +296,8 @@ def add_reminder_interactive():
         except ValueError:
             print("Invalid date format. Please use YYYY-MM-DD HH:MM.")
 
-    if add_reminder(task, due_datetime):
+    agent_id = "user"
+    if add_reminder(task, due_datetime, agent_id):
         print("Reminder added successfully!")
     else:
         print("Failed to add reminder.")
@@ -339,33 +326,138 @@ def cancel_reminder():
         print("Failed to cancel reminder. Make sure the ID is correct.")
 
 
+def print_help() -> None:
+    """Print the available commands"""
+    print("\nReminder System Commands:")
+    print("  add <task> [due_datetime]")
+    print("      - Add a new reminder")
+    print("      - due_datetime format: YYYY-MM-DD HH:MM")
+    print("  list")
+    print("      - List all reminders")
+    print("  finish <id>")
+    print("      - Mark a reminder as finished")
+    print("  cancel <id>")
+    print("      - Mark a reminder as cancelled")
+    print("  exit")
+    print("      - Exit the program")
+    print("  help")
+    print("      - Show this help message")
+
+
+def parse_command(command: str) -> tuple[str, str]:
+    """Parse the command string into command and arguments.
+
+    Args:
+        command: The full command string entered by user
+
+    Returns:
+        tuple containing (command, arguments)
+    """
+    if not command:
+        return "", ""
+
+    parts = command.split(maxsplit=1)
+    cmd = parts[0].lower()
+    args = parts[1] if len(parts) > 1 else ""
+
+    return cmd, args
+
+
+def parse_add_args(args: str) -> tuple[str, str]:
+    """Parse arguments for the add command.
+
+    Args:
+        args: The command arguments string
+
+    Returns:
+        tuple containing (task, due_datetime)
+    """
+    parts = args.split(" ", 1)
+    task = parts[0]
+
+    # Check if there are more arguments
+    if len(parts) > 1:
+        # Try to parse due_datetime
+        remaining = parts[1].strip()
+        due_datetime_match = re.search(
+            r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2})', remaining)
+        due_datetime = due_datetime_match.group(
+            1) if due_datetime_match else None
+    else:
+        due_datetime = None
+
+    return task, due_datetime
+
+
 def main():
     """Main function to run the reminder manager."""
     print("Starting Reminder Manager...")
+    print_help()
+
+    reminder_monitor = ReminderMonitor()
     reminder_monitor.start()
 
     while True:
-        display_menu()
-        choice = input(
-            "\nEnter your choice (add, list, finish, cancel, exit): ").strip()
-
         try:
-            if choice == "add":
-                add_reminder_interactive()
-            elif choice == "list":
+            command = input("\nEnter command: ").strip()
+            cmd, args = parse_command(command)
+
+            if not cmd:
+                continue
+
+            if cmd == "add":
+                task, due_datetime = parse_add_args(args)
+                if not task:
+                    print("Task description cannot be empty.")
+                    continue
+                if not due_datetime:
+                    print("Due datetime is required in format YYYY-MM-DD HH:MM")
+                    continue
+                if add_reminder(task, due_datetime, "user"):
+                    print("Reminder added successfully!")
+                else:
+                    print("Failed to add reminder.")
+
+            elif cmd == "list":
                 list_reminders()
-            elif choice == "finish":
-                mark_reminder_finished()
-            elif choice == "cancel":
-                cancel_reminder()
-            elif choice == "exit":
+
+            elif cmd == "finish":
+                if not args:
+                    print("Please provide a reminder ID")
+                    continue
+                if update_reminder(args, ReminderStatus.FINISHED, True):
+                    print("Reminder marked as finished!")
+                else:
+                    print("Failed to update reminder. Make sure the ID is correct.")
+
+            elif cmd == "cancel":
+                if not args:
+                    print("Please provide a reminder ID")
+                    continue
+                if update_reminder(args, ReminderStatus.CANCELLED, True):
+                    print("Reminder cancelled!")
+                else:
+                    print("Failed to cancel reminder. Make sure the ID is correct.")
+
+            elif cmd == "help":
+                print_help()
+
+            elif cmd == "exit":
                 print("\nShutting down Reminder Manager...")
                 reminder_monitor.stop()
                 break
+
             else:
-                print("Invalid choice. Please enter a number between 1 and 5.")
+                print(f"Unknown command: {cmd}")
+                print_help()
+
+        except KeyboardInterrupt:
+            print("\nExiting Reminder System. Goodbye!")
+            reminder_monitor.stop()
+            break
+
         except Exception as e:
-            print(f"An error occurred: {e}")
+            print(f"Error: {str(e)}")
 
 
 if __name__ == "__main__":
