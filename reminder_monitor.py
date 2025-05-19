@@ -157,6 +157,9 @@ def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, 
             updated = True
             break
 
+    # Sort reminders by due date and checked state
+    reminders.sort(key=lambda x: (x.checked, x.due_str))
+
     if updated:
         save_reminders_to_markdown(reminders)
     return updated
@@ -164,22 +167,27 @@ def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, 
 
 def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) -> bool:
     """
-    Adds a reminder to the reminder file.
+    Adds a reminder to the reminder file at the beginning of the list.
     Args:
         task_description: The description of the reminder.
         due_datetime_str: The due date and time of the reminder in the format "YYYY-MM-DD HH:MM"
+        agent_id: The ID of the agent who will receive the reminder
 
     Returns:
         bool: True if the reminder was added, False otherwise.
     """
-    ensure_reminder_file_exists()
+    reminders = get_reminders()
+    new_reminder = Reminder(
+        task=task_description,
+        due_str=due_datetime_str,
+        agent_id=agent_id,
+        status=ReminderStatus.PENDING
+    )
 
-    reminder_id = str(uuid.uuid4().hex[:10])  # Shorter unique ID
-    new_reminder_line = f"\n- [ ] | {reminder_id} | {task_description} | {due_datetime_str} | {agent_id} | pending \n"
-
-    with open(REMINDER_FILE_PATH, "a") as f:
-        f.write(new_reminder_line)
-    print(f"Reminder added: '{task_description}' with ID {reminder_id}")
+    # Insert at the beginning instead of appending
+    reminders.insert(0, new_reminder)
+    save_reminders_to_markdown(reminders)
+    print(f"Reminder added: '{task_description}' with ID {new_reminder.id}")
     return True
 
 
