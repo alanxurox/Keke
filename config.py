@@ -1,8 +1,8 @@
 """
-Configuration settings for the Reminder System
+Configuration settings for the System
 """
 
-
+# Reminder System
 # File paths
 REMINDER_FILE_PATH = "system_reminders.md"
 
