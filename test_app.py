@@ -2,7 +2,7 @@ import datetime
 from typing import List
 from chat_manager import MessageRecord, GroupChat
 from base_agent import BaseAgent
-from reminder_manager import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
+from reminder_manager_threading import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
 from agents import function_tool
 import time
 import asyncio
