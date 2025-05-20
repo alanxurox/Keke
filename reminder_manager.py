@@ -2,12 +2,13 @@ import time
 import datetime
 import os
 import re
-from typing import List
+from typing import List, Callable
 import asyncio
 from enum import Enum
 from config import REMINDER_FILE_PATH
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
+from chat_manager import MessageRecord
 
 
 class ReminderStatus(Enum):
@@ -121,18 +122,6 @@ def save_reminders_to_markdown(reminders: List[Reminder]) -> bool:
         return False
 
 
-def notify_user(reminder):
-    """Displays a notification to the user."""
-    # Simple print notification. You can expand this with system notifications.
-    print("*" * 40)
-    print(f"🔔 REMINDER 🔔")
-    print(f"Task: {reminder.task}")
-    print(f"Due: {reminder.due_str}")
-    print("*" * 40)
-    # Potentially call a function to mark as 'notified' in the md file
-    # For simplicity, we'll just print here. The 'finish' function will update the file.
-
-
 def update_reminder(reminder_id: str, status: ReminderStatus | None = None, checked_state: bool | None = None) -> bool:
     """
     Updates the status or checked state of a reminder in the md file.
@@ -206,6 +195,17 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     return new_reminder.id
 
 
+def parse_reminder_to_message_record(reminder: Reminder) -> MessageRecord:
+    """
+    Parses a reminder into a message record.
+    """
+    return MessageRecord(
+        sender="system",
+        message=f"Reminder: {reminder.task} due at {reminder.due_str}",
+        receivers=[reminder.agent_id]
+    )
+
+
 class ReminderFileHandler(FileSystemEventHandler):
     """Handler for file system events on the reminder file."""
 
@@ -227,12 +227,31 @@ class ReminderFileHandler(FileSystemEventHandler):
                     lambda: asyncio.create_task(self.callback()))
 
 
+def display_notification(reminder):
+    """Displays a notification to the user."""
+    print("*" * 40)
+    print(f"🔔 REMINDER 🔔")
+    print(f"Task: {reminder.task}")
+    print(f"Due: {reminder.due_str}")
+    print("*" * 40)
+
+
 class ReminderMonitor:
-    def __init__(self):
-        self._stop_event = asyncio.Event()
+    def __init__(self, send_to_chat: Callable | None = None):
+        self._stop_event: asyncio.Event = asyncio.Event()
         self._lock = asyncio.Lock()
         self._observer = None
         self._file_handler = None
+        self.logging = True
+        self.send_to_chat = send_to_chat
+
+    def push_notification(self, reminder: Reminder):
+        if self.logging:
+            display_notification(reminder)
+        if self.send_to_chat is not None:
+            message: MessageRecord = parse_reminder_to_message_record(
+                reminder)
+            self.send_to_chat(message)
 
     async def start(self):
         """Start monitoring all pending reminders."""
@@ -254,6 +273,7 @@ class ReminderMonitor:
         print("Reminder monitor stopped.")
 
     def _set_up_file_watcher(self):
+        print("Setting up file watcher")
         self._file_handler = ReminderFileHandler(
             self.sync_reminders, asyncio.get_event_loop())
         self._observer = Observer()
@@ -287,7 +307,7 @@ class ReminderMonitor:
             now = datetime.datetime.now()
             if now >= due_time:
                 # Reminder is already due, notify immediately
-                notify_user(reminder)
+                self.push_notification(reminder)
                 update_reminder(reminder.id, ReminderStatus.NOTIFIED)
                 return
 
@@ -304,12 +324,11 @@ class ReminderMonitor:
                 current_reminder = next(
                     (r for r in current_reminders if r.id == reminder.id), None)
                 if current_reminder and current_reminder.status == ReminderStatus.PENDING:
-                    notify_user(reminder)
+                    self.push_notification(reminder)
                     update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
         except ValueError:
-            print(
-                f"Warning: Could not parse due date for reminder: {reminder.task}")
+            print(f"Error parsing values for reminder: {reminder.task}")
         except Exception as e:
             print(f"Error monitoring reminder {reminder.id}: {e}")
 

@@ -1,5 +1,5 @@
 import datetime
-from typing import List
+from typing import List, Callable
 from chat_manager import MessageRecord, GroupChat
 from base_agent import BaseAgent
 from reminder_manager import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
@@ -73,10 +73,11 @@ agent_instructions = [
 
 async def main():
     chat = GroupChat("AI Collaboration Room")
-    chat.chat_logging = True
+    # chat.chat_logging = True
     chat.start()
-    reminder_monitor = ReminderMonitor()
-    reminder_monitor.start()
+    send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
+    reminder_monitor = ReminderMonitor(send_to_chat)
+    await reminder_monitor.start()
 
     for agent_instruction in agent_instructions:
         chat.add_agent(BaseAgent(**agent_instruction))

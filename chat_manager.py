@@ -69,9 +69,9 @@ class GroupChat:
             receivers=["user", "system"],
         )
 
-        self._send_to_chat(message_record)
+        self.send_to_chat(message_record)
 
-    def _send_to_chat(self, message_record: MessageRecord) -> bool:
+    def send_to_chat(self, message_record: MessageRecord) -> bool:
         """Send a message to the group chat. The message must contains at least one @mention
 
         Args:
@@ -121,7 +121,7 @@ class GroupChat:
             message=text,
             receivers=["system"],
         )
-        self._send_to_chat(message)
+        self.send_to_chat(message)
 
     def _read_message_records(self, agent_id: str, message_records: List[MessageRecord]):
         for message_record in message_records:
@@ -149,7 +149,7 @@ class GroupChat:
 
                 message = await agent.run(chat_history=chat_history)
 
-                self._send_to_chat(message)
+                self.send_to_chat(message)
                 self._read_message_records(agent_id, message_records)
 
                 # Mark agent as ready again
