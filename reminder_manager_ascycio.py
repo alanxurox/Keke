@@ -157,12 +157,12 @@ def update_reminder(reminder_id: str, status: ReminderStatus | None = None, chec
             reminder.checked = checked_state if checked_state is not None else reminder.checked
             updated = True
             break
-    # TODO: Sort reminders by due date and checked state, fix error
-    # reminders.sort(key=lambda x: (x.checked, x.due_str))
+
+    # Sort reminders by checked state and due date
+    reminders.sort(key=lambda x: (x.checked, x.due_str))
+
     if updated:
         save_reminders_to_markdown(reminders)
-        # Refresh active reminders when a reminder is updated
-        asyncio.create_task(reminder_monitor.sync_reminders())
     return updated
 
 
@@ -314,7 +314,7 @@ class ReminderMonitor:
             print(f"Error monitoring reminder {reminder.id}: {e}")
 
     async def sync_reminders(self):
-        """Refresh tasks based on current reminders in the file."""
+        """Sync active reminders based on current reminders in the file."""
         async with self._lock:
             reminders = get_reminders()
             for reminder in reminders:
@@ -360,56 +360,6 @@ def list_reminders():
 
         print(
             f"{reminder.id:<10} {status_icon:<10} {reminder.due_str:<20} {reminder.task:<30}")
-
-
-def add_reminder_interactive():
-    """Interactive function to add a new reminder.
-    due_datetime_str: The due date and time of the reminder in the format "YYYY-MM-DD HH:MM"
-    """
-    print("\nAdd New Reminder")
-    print("---------------")
-
-    task = input("Enter task description: ").strip()
-    if not task:
-        print("Task description cannot be empty.")
-        return
-
-    while True:
-        due_datetime = input("Enter due date (YYYY-MM-DD HH:MM): ").strip()
-        try:
-            datetime.datetime.strptime(due_datetime, "%Y-%m-%d %H:%M")
-            break
-        except ValueError:
-            print("Invalid date format. Please use YYYY-MM-DD HH:MM.")
-
-    agent_id = "user"
-    if add_reminder(task, due_datetime, agent_id):
-        print("Reminder added successfully!")
-    else:
-        print("Failed to add reminder.")
-
-
-def mark_reminder_finished():
-    """Interactive function to mark a reminder as finished."""
-    list_reminders()
-    reminder_id = input(
-        "\nEnter the ID of the reminder to mark as finished: ").strip()
-
-    if update_reminder(reminder_id, ReminderStatus.FINISHED, True):
-        print("Reminder marked as finished!")
-    else:
-        print("Failed to update reminder. Make sure the ID is correct.")
-
-
-def cancel_reminder():
-    """Interactive function to cancel a reminder."""
-    list_reminders()
-    reminder_id = input("\nEnter the ID of the reminder to cancel: ").strip()
-
-    if update_reminder(reminder_id, ReminderStatus.CANCELLED, True):
-        print("Reminder cancelled!")
-    else:
-        print("Failed to cancel reminder. Make sure the ID is correct.")
 
 
 def print_help() -> None:
