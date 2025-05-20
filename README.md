@@ -28,12 +28,13 @@
 - [ ] API tester
 
 ### Stage 5: Voice Interaction (Not Started) @alanxurox
+![Vocice Architecture](documentations/voice_architecture.pic.jpg)
 - [ ] Voice-to-text (local model)
 - [ ] Identify when to jump into conversation
 - [ ] Natural language output
 
 ### Stage 6: AI with Emotion (Not Started)
-Reference: [How To Create AI with Emotion](docs/ai-with-emotion.md)
+Reference: [How To Create AI with Emotion](documentations/ai-with-emotion.md)
 
 ## Introduction
 Keke is the name of my wife. When I was intially designing the features of my ideal AI companion, her image always came into my mind, and I realized that the ideal experience with AI is just like my life with Keke. This is what my life looks like with Keke:
@@ -94,7 +95,7 @@ Obsidian Pugin
 
 From a high-level abstraction, Keke's data structure consist of four key folders: Memory, Task, Knowledge, and Relationship. The `Memory` folder stores the information on a dialy basis. This is where Keke take notes of the user everyday. Every night, Keke will reflect what it leanred about the user that day and note down tasks that haven't been done in life and work into the dedicated `Task` folder. Even though the name is task, it is truly a project management tool that Keke uses for keeping track of what the user is working on. The `Knowldege` folder will also be updated at every night's relfection time, when Keke will organize its knowledge about the user in serverl different categories from the user's personal information to the preferences of using a particular app. Notes will be connected with each other using back-links in Obsidian and will also be mapped into a canvas. `Releationship` is where Keke manage the user's connection with others. Consider it as a personal CRM.
 
-_Reference: [Data Structure Design](docs/data-structure.md)_
+_Reference: [Data Structure Design](documentations/data-structure.md)_
 
 ### Agent Architecture
 
@@ -110,7 +111,7 @@ User
 
 <center><strong>Agent Architecture</strong></center>
 
-![Agent Architecture](docs/agent-architecture.png)
+![Agent Architecture](documentations/agent-architecture.png)
 
 ### Agent Orchestration
 
@@ -118,7 +119,7 @@ Smooth communication and collaboration among the team of agents and between agen
 
 <center><strong>The "Group Chat" Mode</strong></center>
 
-![The "Group Chat" Mode](docs/group_chat.png)
+![The "Group Chat" Mode](documentations/group_chat.png)
 
 **Servant Agent (Keke)**
 
