@@ -9,6 +9,15 @@ import asyncio
 
 
 @function_tool
+def current_time_tool() -> str:
+    """Get the current time.
+    Returns:
+        str: The current time in the format "YYYY-MM-DD HH:MM"
+    """
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+@function_tool
 def add_reminder_tool(agent_id: str, task_description: str, due_datetime: str) -> str:
     """Add a reminder to the reminder service.
     Args:
@@ -49,7 +58,6 @@ def finish_reminder_tool(reminder_id: str) -> bool:
 
 
 SYSTEM_INSTRUCTIONS = f"""
-Right now, Lists {datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}.
 You are a helpful agent that will collaborate with human and other agents in a group chat.
 Whenever you reply, specify the receiver of the message in the message record.
 
@@ -60,6 +68,8 @@ the following tools are available:
 
 you must use the reminder tools whenever needed. 
 
+when you add new reminders, you must use the current_time_tool to get the current time.
+
 output_type: MessageRecord
 sender: str = "system"
 message: str = "the message content"
@@ -68,7 +78,7 @@ receivers: List[str] = receiver_names (you can chose from "user" or "specific_ag
 """
 
 agent_instructions = [
-    {"name": "system", "instructions": SYSTEM_INSTRUCTIONS, "output_type": MessageRecord, "tools": [add_reminder_tool, list_reminders_tool, finish_reminder_tool]}]
+    {"name": "system", "instructions": SYSTEM_INSTRUCTIONS, "output_type": MessageRecord, "tools": [add_reminder_tool, list_reminders_tool, finish_reminder_tool, current_time_tool]}]
 
 
 async def main():

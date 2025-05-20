@@ -253,6 +253,7 @@ class ReminderService:
             message: MessageRecord = parse_reminder_to_message_record(
                 reminder)
             self.send_to_chat(message)
+            update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
     async def start(self):
         """Start monitoring all pending reminders."""
@@ -313,7 +314,6 @@ class ReminderService:
             if now >= due_time:
                 # Reminder is already due, notify immediately
                 self.push_notification(reminder)
-                update_reminder(reminder.id, ReminderStatus.NOTIFIED)
                 return
 
             # Wait until the reminder is due
@@ -330,7 +330,6 @@ class ReminderService:
                     (r for r in current_reminders if r.id == reminder.id), None)
                 if current_reminder and current_reminder.status == ReminderStatus.PENDING:
                     self.push_notification(reminder)
-                    update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
         except ValueError:
             if REMINDER_DEBUG:

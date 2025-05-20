@@ -7,6 +7,8 @@
 - [x] Group chat functionality
 - [x] Message forwarding
 - [x] Reminder system
+  - [ ] BUG: no chat message when notifying
+  - [ ] BUG: current need to update real time
 - [ ] Agent hot-reload (join and leave the chat room)
 
 ### Stage 2: Memory (In Progress)
