@@ -2,7 +2,7 @@ import datetime
 from typing import List
 from chat_manager import MessageRecord, GroupChat
 from base_agent import BaseAgent
-from reminder_manager_threading import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
+from reminder_manager import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
 from agents import function_tool
 import time
 import asyncio
@@ -13,7 +13,7 @@ def add_reminder_tool(agent_id: str, task_description: str, due_datetime: str) -
     """Add a reminder to the reminder manager.
     Args:
         agent_id: The ID of the agent to send the reminder to
-        task_description: The description of the task to remind the agent to do
+        task_description: The description of theh task to remind the agent to do
         due_datetime: The due date and time of the reminder in the format "YYYY-MM-DD HH:MM"
     Returns:
         str: The ID of the created reminder
