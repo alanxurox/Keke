@@ -20,12 +20,10 @@ class BaseAgent(Agent):
         )
 
         self.chat_history: list[TResponseInputItem] = []
-        self.is_processing = False
 
     async def run(self, text: str = None, chat_history: list[TResponseInputItem] = None) -> str:
-        self.is_processing = True
         if chat_history:
-            self.chat_history = chat_history
+            self.chat_history += chat_history
         elif text:
             self.chat_history.append({"role": "user", "content": text})
         else:
@@ -33,13 +31,11 @@ class BaseAgent(Agent):
 
         result = await Runner.run(self, self.chat_history)
         self.chat_history = result.to_input_list()
-        self.is_processing = False
 
         # print(result.final_output)
         return result.final_output
 
     async def stream(self, text: str) -> str:
-        self.is_processing = True
         self.chat_history.append({"role": "user", "content": text})
         result = Runner.run_streamed(self, self.chat_history)
 
@@ -51,7 +47,7 @@ class BaseAgent(Agent):
         self.chat_history = result.to_input_list()
         final_output = result.to_input_list()[-1]["content"][0]["text"]
         # print(final_output)
-        self.is_processing = False
+
         return final_output
 
 

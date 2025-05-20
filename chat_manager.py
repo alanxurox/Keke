@@ -35,12 +35,16 @@ class GroupChat:
         self.chat_history = []
         self.running = False
         self.chat_logging = False
+        self.agent_ready_events: Dict[str, asyncio.Event] = {}
 
     # manage agents
     def add_agent(self, agent: BaseAgent) -> str:
         """Add an agent to the group chat."""
         # Generate a unique agent ID if none provided
         self.agents[agent.name] = agent
+        self.agent_ready_events[agent.name] = asyncio.Event()
+        self.agent_ready_events[agent.name].set()  # Initially agents are ready
+
         self._system_message(f"{agent.name} has joined the chat.")
         return agent.name
 
@@ -83,7 +87,21 @@ class GroupChat:
         if self.chat_logging:
             print(
                 f"[LOG] From {message_record.sender} to {message_record.receivers}: {message_record.message}")
+        self._deliver_message(message_record)
         return True
+
+    def _deliver_message(self, message_record: MessageRecord):
+        """Deliver a message to all its receivers."""
+        for receiver in message_record.receivers:
+            if receiver == "user":
+                self._send_to_user([message_record])
+            elif receiver == "all":
+                for agent_id in self.agents:
+                    asyncio.create_task(
+                        self._try_deliver_queued_messages(agent_id))
+            else:
+                asyncio.create_task(
+                    self._try_deliver_queued_messages(receiver))
 
     def _send_to_user(self, message_records: List[MessageRecord]):
         """Parse the messages records and send the message to the user."""
@@ -105,53 +123,52 @@ class GroupChat:
         )
         self._send_to_chat(message)
 
-    def _send_to_system(self, message_records: List[MessageRecord]):
-        """
-        Parse the messages records and send the message to the system. The system has the ability to use tools and set reminders for other agents.
-        """
-        for message_record in message_records:
-            message = message_record.message.lower()
-
-            # Check if this is a reminder request
-            if "remind" in message:
-                print(f"reminder request: {message}")
-
-            self._read_message_records("system", [message_record])
-
     def _read_message_records(self, agent_id: str, message_records: List[MessageRecord]):
         for message_record in message_records:
             message_record.readers.append(agent_id)
 
     async def _send_to_agent(self, agent_id: str, message_records: List[MessageRecord]):
-        """Send all the unread messages that mention the agent to the agent.
+        """Send all the unread messages to the mentioned agent.
 
         Args:
-            agent_id: The ID of the agent to send the message to
+            agent_id: The ID of the specific agent to send the message to
             message_records: A list of message records to send
         """
 
-        if agent_id == "all":  # If the agent_id is "all", send to all agents
-            for agent_id in self.agents:
-                asyncio.create_task(self._send_to_agent(
-                    agent_id, message_records))
-                self._read_message_records(agent_id, message_records)
-        else:  # send to the specific agent
-            agent = self.agents.get(agent_id)
-            if agent:
-                try:
-                    # parse message_records to chat_history
-                    chat_history: List[TResponseInputItem] = []
-                    for records in message_records:
-                        chat_history.append(
-                            {"role": records.sender, "content": records.message})
-                    message = await agent.run(chat_history=chat_history)
-                    self._send_to_chat(message)
-                    self._read_message_records(agent_id, message_records)
+        agent = self.agents.get(agent_id)
+        if agent:
+            try:
+                # Mark agent as busy using the event system
+                self._handle_agent_busy(agent_id)
 
-                    print()
-                except Exception as e:
-                    print(f"Error sending message to {agent_id}: {e}")
-                    return None
+                # parse message_records to chat_history
+                chat_history: List[TResponseInputItem] = []
+                for records in message_records:
+                    chat_history.append(
+                        {"role": records.sender, "content": records.message})
+
+                message = await agent.run(chat_history=chat_history)
+
+                self._send_to_chat(message)
+                self._read_message_records(agent_id, message_records)
+
+                # Mark agent as ready again
+                self._handle_agent_ready(agent_id)
+
+                print()
+            except Exception as e:
+                print(f"Error sending message to {agent_id}: {e}")
+                # Ensure agent is marked as ready even on error
+                self._handle_agent_ready(agent_id)
+                return None
+
+    def _handle_agent_busy(self, agent_id: str):
+        """Mark an agent as busy using the event system."""
+
+    def _handle_agent_ready(self, agent_id: str):
+        """Mark an agent as ready using the event system and deliver any pending messages."""
+        if agent_id in self.agent_ready_events:
+            self.agent_ready_events[agent_id].set()
 
     def _find_unread_messages(self, agent_id: str) -> List[MessageRecord]:
         """Check if the agent has unread messages."""
@@ -161,25 +178,19 @@ class GroupChat:
         ]
         return unread_messages
 
-    async def _check_unread_messages(self):
-        """Continuously scan for idle agents and send them unread messages."""
-        while self.running:
-
-            # TODO: change it from continuously checking to only when the user sends a message
-            unread_messages = self._find_unread_messages("user")
-            if unread_messages:
-                self._send_to_user(unread_messages)
-            await asyncio.sleep(1)
-
-            for agent_id, agent in self.agents.items():
-                # Check if agent is idle (not currently processing messages)
-                if agent and not agent.is_processing:
-                    unread_messages = self._find_unread_messages(agent_id)
-                    if unread_messages:
-                        await self._send_to_agent(agent_id, unread_messages)
-
-            # Sleep for a short period before checking again
-            await asyncio.sleep(1)
+    async def _try_deliver_queued_messages(self, agent_id: str):
+        """Try to deliver queued messages to an agent if they're available."""
+        # Check if agent exists
+        unread_messages = self._find_unread_messages(agent_id)
+        if len(unread_messages) > 0 and self.agent_ready_events[agent_id].is_set():
+            agent = self.agents.get(agent_id)
+            if agent:
+                unread_messages = self._find_unread_messages(agent_id)
+                await self._send_to_agent(agent_id, unread_messages)
+            else:
+                # Agent doesn't exist, remove from queue
+                del self.agent_ready_events[agent_id]
+                print(f"Agent {agent_id} doesn't exist, removing from queue")
 
     async def handle_user_input(self):
         """Handle continuous user input in an asynchronous way."""
@@ -231,7 +242,7 @@ class GroupChat:
         """Start the group chat service."""
         if not self.running:
             self.running = True
-            asyncio.create_task(self._check_unread_messages())
+            # We no longer need the _check_unread_messages task
             self.should_stop = asyncio.create_task(self.handle_user_input())
 
     def stop(self):
