@@ -9,12 +9,13 @@
 - [x] Reminder system
   - [ ] BUG: no chat message when notifying
   - [ ] BUG: current need to update real time
+  - [ ] FEATURE: recurring reminder
 - [ ] Agent hot-reload (join and leave the chat room)
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
 - [ ] Note-taking based on conversations
-- [ ] Daily reflection & data structure
+- [ ] Daily reflection & data structure (recurring reminder)
 - [ ] Knowledge retrieval
 
 ### Stage 3: Obsidian Plugin (Not Started)
@@ -24,7 +25,7 @@
 - [ ] Calendar integration (events & tasks)
 
 ### Stage 4: API Dev (Not Started)
-- [ ] Document reader
+- [ ] Documentation reader
 - [ ] Agent creator and upgrader
 - [ ] API developer
 - [ ] API tester
