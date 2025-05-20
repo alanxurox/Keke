@@ -3,3 +3,4 @@
 __pycache__
 .vscode
 keke_env
+.DS_Store
