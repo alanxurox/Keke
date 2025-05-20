@@ -1,5 +1,41 @@
 # Keke.ai
 
+## Development Roadmap & Progress
+
+### Stage 1: Group Chat (In Progress)
+- [x] Basic agent orchestration
+- [x] Group chat functionality
+- [x] Message forwarding
+- [x] Reminder system
+- [ ] Agent hot-reload (join and leave the chat room)
+
+### Stage 2: Memory (In Progress)
+- [x] Basic agent architecture with chat history
+- [ ] Note-taking based on conversations
+- [ ] Daily reflection & data structure
+- [ ] Knowledge retrieval
+
+### Stage 3: Obsidian Plugin (Not Started)
+- [ ] Chat
+- [ ] Canvas Plus
+- [ ] Card (Google Keep)
+- [ ] Calendar integration (events & tasks)
+
+### Stage 4: API Dev (Not Started)
+- [ ] Document reader
+- [ ] Agent creator and upgrader
+- [ ] API developer
+- [ ] API tester
+
+### Stage 5: Voice Interaction (Not Started) @alanxurox
+- [ ] Voice-to-text (local model)
+- [ ] Identify when to jump into conversation
+- [ ] Natural language output
+
+### Stage 6: AI with Emotion (Not Started)
+Reference: [How To Create AI with Emotion](docs/ai-with-emotion.md)
+
+## Introduction
 Keke is the name of my wife. When I was intially designing the features of my ideal AI companion, her image always came into my mind, and I realized that the ideal experience with AI is just like my life with Keke. This is what my life looks like with Keke:
 
 - When I feel sick, Keke always know what kind of medicine I need to take and will purchase order the medicine I need online (kind like Uber Eat in China) without even asking me and no matter she is by my side or in another city.
@@ -99,65 +135,3 @@ Dev Agent is the one who will be developing new API agents for Keke.
 
 **Group Chat**
 The group chat itself can also be considered as an agent. It maintain all the chat history between agents, and forward messages to the mentioned agents. Because each agent can only function sequencially and take new input when it fihishes the output, the group chat agent will also keep all the unread messages for each agent until they are done with the task and free to take new instructions. The Group Chat Agent can also call a agent after a period of time or when certain condition is met. So all the agents can work asychonously and across the time.
-
-## Development Roadmap
-
-The roadmap of the development will be divided by the key functionalities of Keke -- Memory, Group Chat, Obsidian Pulgin, API Dev, and Voice Interaction.
-
-### Stage 1: Memory
-
-In this stage, Keke will be able to take notes and remember things. It will also be able to reflect on the past day and plan for the next day.
-
-Key Features:
-
-- Note-taking based on conversations
-- Daily reflection & data structure
-- Knowledge retreval
-- Task management
-
-### Stage 2: Group Chat
-
-In this stage, Keke will be able recruit new Task Agents, manage group chats with them, and update the system settings of each Task Agent.
-
-Key Features:
-
-- Auto-create agent
-- Group chat, forward and reminder
-- Agent upgrade
-
-### Stage 3: Obsidian Plugin
-
-In this stage, we are going to bring Keke to Obsdian via plugins with a set of interfaces such Chat, Canvas, Card, and Calendar.
-
-Key Features:
-
-- Chat
-- Canvas Plus
-- Card (Google Keep)
-- Calendar intergration (events & tasks)
-
-### Stage 4: API Dev
-
-In this stage, we're going to create a specific agent to write client-side API for Keke.
-
-Key Features:
-
-- Document reader
-- API developer
-- API tester
-
-### Stage 5: Voice Interaction
-
-In this stage, we're going to add voice support for Keke.
-
-Key Features:
-
-- Voice-to-text (local model)
-- Identify when to jump into conversation
-- natural language output
-
-### Stage 6: AI with Emotion
-
-In this stage, we're going to add emotion support for Keke.
-
-Reference: [How To Create AI with Emotion](docs/ai-with-emotion.md)
