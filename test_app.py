@@ -1,8 +1,8 @@
 import datetime
 from typing import List, Callable
-from chat_manager import MessageRecord, GroupChat
+from services.chat_service import MessageRecord, ChatService
 from base_agent import BaseAgent
-from reminder_manager import get_reminders, update_reminder, add_reminder, ReminderMonitor, ReminderStatus, Reminder
+from services.reminder_service import get_reminders, update_reminder, add_reminder, ReminderService, ReminderStatus, Reminder
 from agents import function_tool
 import time
 import asyncio
@@ -10,7 +10,7 @@ import asyncio
 
 @function_tool
 def add_reminder_tool(agent_id: str, task_description: str, due_datetime: str) -> str:
-    """Add a reminder to the reminder manager.
+    """Add a reminder to the reminder service.
     Args:
         agent_id: The ID of the agent to send the reminder to
         task_description: The description of theh task to remind the agent to do
@@ -19,7 +19,7 @@ def add_reminder_tool(agent_id: str, task_description: str, due_datetime: str) -
         str: The ID of the created reminder
     """
     new_reminder_id = add_reminder(task_description, due_datetime, agent_id)
-    print(f"Reminder added: '{task_description}' with ID {new_reminder_id}")
+    # print(f"Reminder added: '{task_description}' with ID {new_reminder_id}")
     return new_reminder_id
 
 
@@ -54,7 +54,7 @@ You are a helpful agent that will collaborate with human and other agents in a g
 Whenever you reply, specify the receiver of the message in the message record.
 
 the following tools are available:
-- add_reminder_tool: add a reminder to the reminder manager
+- add_reminder_tool: add a reminder to the reminder service
 - list_reminders_tool: list all reminders
 - finish_reminder_tool: finish a reminder
 
@@ -72,15 +72,12 @@ agent_instructions = [
 
 
 async def main():
-    chat = GroupChat("AI Collaboration Room")
+    chat = ChatService("AI Collaboration Room")
+    # chat.chat_logging = True
     chat.start()
     send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
-    reminder_monitor = ReminderMonitor(send_to_chat)
-    await reminder_monitor.start()
-
-    # Enable logging for debugging
-    # chat.chat_logging = True
-    # reminder_monitor.logging = True
+    reminder_service = ReminderService(send_to_chat)
+    await reminder_service.start()
 
     for agent_instruction in agent_instructions:
         chat.add_agent(BaseAgent(**agent_instruction))

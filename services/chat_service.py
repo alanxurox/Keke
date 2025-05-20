@@ -28,7 +28,7 @@ class MessageRecord(BaseModel):
         arbitrary_types_allowed = True
 
 
-class GroupChat:
+class ChatService:
     def __init__(self, name: str):
         self.name = name
         self.agents: Dict[str, BaseAgent] = {}
@@ -39,7 +39,7 @@ class GroupChat:
 
     # manage agents
     def add_agent(self, agent: BaseAgent) -> str:
-        """Add an agent to the group chat."""
+        """Add an agent to the chat service."""
         # Generate a unique agent ID if none provided
         self.agents[agent.name] = agent
         self.agent_ready_events[agent.name] = asyncio.Event()
@@ -49,7 +49,7 @@ class GroupChat:
         return agent.name
 
     def remove_agent(self, agent_id: str) -> bool:
-        """Remove an agent from the group chat."""
+        """Remove an agent from the chat service."""
         if agent_id in self.agents:
             del self.agents[agent_id]
             self._system_message(f"{agent_id} has left the chat.")
@@ -223,7 +223,7 @@ class GroupChat:
                 elif user_input == 'EXIT':
                     return True
                 elif user_input == 'REMINDERS':
-                    print(self.reminder_manager.reminders)
+                    print(self.reminder_service.reminders)
                     continue
                 else:
                     # Send the message to the chat
@@ -239,13 +239,13 @@ class GroupChat:
 
     # start and stop the group chat
     def start(self):
-        """Start the group chat service."""
+        """Start the chat service."""
         if not self.running:
             self.running = True
             # We no longer need the _check_unread_messages task
             self.should_stop = asyncio.create_task(self.handle_user_input())
 
     def stop(self):
-        """Stop the group chat service."""
+        """Stop the chat service."""
         self.running = False
-        self.reminder_manager.stop()
+        self.reminder_service.stop()

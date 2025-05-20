@@ -6,6 +6,8 @@
 - [ ] | 20250520200208 | Write essay | 2025-05-20 20:02 | user | notified
 - [ ] | 20250520202851 | Drink water | 2025-05-20 20:29 | system | notified
 - [ ] | 20250520205820 | Sleep | 2025-05-20 20:59 | user | notified
+- [ ] | 20250520210739 | Write journal | 2025-05-20 21:08 | user | notified
+- [ ] | 20250520211250 | Laugh | 2025-05-20 21:13 | user | notified
 - [x] | 20250520105945 | Time to write yourdd dddessay! | 2025-05-20 11:01 | user | finished
 - [x] | 20250520110301 | Finishedfdd tasddk: wrdfdfite essay | 2025-05-20 11:02 | user | finished
 - [x] | 20250520193851 | type | 2025-05-20 11:23 | user | finished
