@@ -73,11 +73,14 @@ agent_instructions = [
 
 async def main():
     chat = GroupChat("AI Collaboration Room")
-    # chat.chat_logging = True
     chat.start()
     send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
     reminder_monitor = ReminderMonitor(send_to_chat)
     await reminder_monitor.start()
+
+    # Enable logging for debugging
+    # chat.chat_logging = True
+    # reminder_monitor.logging = True
 
     for agent_instruction in agent_instructions:
         chat.add_agent(BaseAgent(**agent_instruction))

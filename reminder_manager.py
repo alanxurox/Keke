@@ -242,7 +242,7 @@ class ReminderMonitor:
         self._lock = asyncio.Lock()
         self._observer = None
         self._file_handler = None
-        self.logging = True
+        self.logging = False
         self.send_to_chat = send_to_chat
 
     def push_notification(self, reminder: Reminder):
@@ -270,17 +270,20 @@ class ReminderMonitor:
             self._observer.stop()
             self._observer.join()
             self._observer = None
-        print("Reminder monitor stopped.")
+        if self.logging:
+            print("Reminder monitor stopped.")
 
     def _set_up_file_watcher(self):
-        print("Setting up file watcher")
+        if self.logging:
+            print("Setting up file watcher")
         self._file_handler = ReminderFileHandler(
             self.sync_reminders, asyncio.get_event_loop())
         self._observer = Observer()
         self._observer.schedule(self._file_handler, os.path.dirname(
             os.path.abspath(REMINDER_FILE_PATH)), recursive=False)
         self._observer.start()
-        print(f"Watching for changes to {REMINDER_FILE_PATH}")
+        if self.logging:
+            print(f"Watching for changes to {REMINDER_FILE_PATH}")
 
     async def load_active_reminders(self):
         """Load active reminders from the markdown file and create tasks for each."""
@@ -294,8 +297,9 @@ class ReminderMonitor:
         """Create an async task for a specific reminder."""
         if reminder.status == ReminderStatus.PENDING and not reminder.checked:
             asyncio.create_task(self._monitor_reminder(reminder))
-            print(
-                f"Added active reminder: {reminder.task} (Due: {reminder.due_str})")
+            if self.logging:
+                print(
+                    f"Added active reminder: {reminder.task} (Due: {reminder.due_str})")
 
     async def _monitor_reminder(self, reminder):
         """Monitor a specific reminder until it's due or cancelled."""
@@ -328,9 +332,11 @@ class ReminderMonitor:
                     update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
         except ValueError:
-            print(f"Error parsing values for reminder: {reminder.task}")
+            if self.logging:
+                print(f"Error parsing values for reminder: {reminder.task}")
         except Exception as e:
-            print(f"Error monitoring reminder {reminder.id}: {e}")
+            if self.logging:
+                print(f"Error monitoring reminder {reminder.id}: {e}")
 
     async def sync_reminders(self):
         """Sync active reminders based on current reminders in the file."""
@@ -338,7 +344,8 @@ class ReminderMonitor:
             reminders = get_reminders()
             for reminder in reminders:
                 if reminder.status == ReminderStatus.PENDING and not reminder.checked:
-                    print(f"Adding active reminder: {reminder.task}")
+                    if self.logging:
+                        print(f"Adding active reminder: {reminder.task}")
                     await self.add_active_reminder(reminder)
 
 
