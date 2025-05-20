@@ -36,6 +36,13 @@
 ### Stage 6: AI with Emotion (Not Started)
 Reference: [How To Create AI with Emotion](documentations/ai-with-emotion.md)
 
+## Get Started
+
+1. start a new virtual environment
+2. `pip install -r requirements.txt`
+
+
+
 ## Introduction
 Keke is the name of my wife. When I was intially designing the features of my ideal AI companion, her image always came into my mind, and I realized that the ideal experience with AI is just like my life with Keke. This is what my life looks like with Keke:
 
