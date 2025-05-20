@@ -11,7 +11,7 @@ from config import REMINDER_FILE_PATH, REMINDER_CHECK_INTERVAL
 
 class ReminderStatus(Enum):
     PENDING = "pending"
-    TRIGGERED = "triggered"
+    NOTIFIED = "notified"
     FINISHED = "finished"
     CANCELLED = "cancelled"
 
@@ -23,7 +23,7 @@ class Reminder:
         id: The ID of the reminder.
         task: The description of the reminder.
         due_str: The due date and time of the reminder in the format "YYYY-MM-DD HH:MM"
-        status: The status of the reminder. Can be "pending", "triggered", "finished", "cancelled"
+        status: The status of the reminder. Can be "pending", "notified", "finished", "cancelled"
         agent_id: the recipient of the reminder, Can be "user", "system", or "agent_id" (if given). Default is "user"
     """
 
@@ -128,17 +128,17 @@ def notify_user(reminder):
     print(f"Task: {reminder.task}")
     print(f"Due: {reminder.due_str}")
     print("*" * 40)
-    # Potentially call a function to mark as 'triggered' in the md file
+    # Potentially call a function to mark as 'notified' in the md file
     # For simplicity, we'll just print here. The 'finish' function will update the file.
 
 
-def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, new_checked_state: bool | None = None) -> bool:
+def update_reminder(reminder_id: str, status: ReminderStatus | None = None, checked_state: bool | None = None) -> bool:
     """
     Updates the status or checked state of a reminder in the md file.
 
     Args:
         reminder_id: The ID of the reminder to update.
-        new_status: The new status of the reminder. Can be "pending", "triggered", "finished"
+        new_status: The new status of the reminder. Can be "pending", "notified", "finished"
         new_checked_state: The new checked state of the reminder. Can be True or False
 
     Returns:
@@ -147,13 +147,13 @@ def update_reminder(reminder_id: str, new_status: ReminderStatus | None = None, 
     reminders = get_reminders()
     updated = False
 
-    if new_status is None and new_checked_state is None:
+    if status is None and checked_state is None:
         raise ValueError("new_status or new_checked_state must be provided")
 
     for reminder in reminders:
         if reminder.id == reminder_id:
-            reminder.status = new_status
-            reminder.checked = new_checked_state
+            reminder.status = status
+            reminder.checked = checked_state
             updated = True
             break
     # TODO: Sort reminders by due date and checked state, fix error
@@ -227,9 +227,8 @@ class ReminderMonitor:
                                     reminder.due_str, "%Y-%m-%d %H:%M")
                                 if now >= due_time:
                                     notify_user(reminder)
-                                    print(f'id: {reminder.id}')
                                     update_reminder(
-                                        reminder.id, ReminderStatus.TRIGGERED)
+                                        reminder.id, ReminderStatus.NOTIFIED)
                             except ValueError:
                                 print(
                                     f"Warning: Could not parse due date for reminder: {reminder.task}")
@@ -273,7 +272,7 @@ def list_reminders():
     for reminder in reminders:
         status_icon = {
             ReminderStatus.PENDING: "⏳",
-            ReminderStatus.TRIGGERED: "🔔",
+            ReminderStatus.NOTIFIED: "🔔",
             ReminderStatus.FINISHED: "✅",
             ReminderStatus.CANCELLED: "❌"
         }.get(reminder.status, "?")

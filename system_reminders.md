@@ -1,4 +1,6 @@
 # Reminders
 
-- [ ] | 20250519104844 | Reminder: Check your tasks! | 2023-10-06 15:15 | user | triggered
-- [ ] | 20250519104842 | Reminder: Check your tasks! | 2023-10-06 15:15 | user | triggered
+- [ ] | 20250520112625 | Make coffee | 2025-05-20 11:26 | user | notified
+- [ ] | 20250520112337 | Wash the dishes | 2025-05-20 11:23 | user | notified
+- [x] | 20250520110301 | Finished task: write essay | 2025-05-20 11:02 | user | finished
+- [x] | 20250520105945 | Time to write your essay! | 2025-05-20 11:01 | user | finished
