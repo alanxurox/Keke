@@ -1,36 +1,3 @@
 # Reminders
 
-- [ ] | 20250521114308 | Finish the report by the end of the day. | 2025-05-21 17:00 | user | pending
-- [ ] | 20250521113943 | Respond to the user's call promptly. | 2025-05-21 11:39 | user | pending
-- [ ] | 20250520221223 | Your reminder after 1 minute. | 2023-10-05 12:13 | user | notified
-- [ ] | 20250520221349 | Your reminder after 1 minute. | 2023-10-05 12:14 | user | notified
-- [ ] | 20250520221338 | Your reminder after 1 minute. | 2023-10-05 12:14 | user | notified
-- [ ] | 20250520221246 | Your reminder after 2 minutes. | 2023-10-05 12:14 | user | notified
-- [ ] | 20250520221015 | Second Reminder after 1 minute | 2025-05-20 22:10 | user | notified
-- [ ] | 20250520220950 | Reminder after 1 minute | 2025-05-20 22:10 | user | notified
-- [ ] | 20250520221508 | This is your reminder from 1 minute ago! | 2025-05-20 22:16 | user | notified
-- [ ] | 20250520221455 | Complete the project report. | 2025-05-22 22:14 | user | pending
-- [x] | 20250520105945 | Time to write yourdd dddessay! | 2025-05-20 11:01 | user | finished
-- [x] | 20250520110301 | Finishedfdd tasddk: wrdfdfite essay | 2025-05-20 11:02 | user | finished
-- [x] | 20250520112337 | Wash dddd dfdddfd dishdes | 2025-05-20 11:23 | user | finished
-- [x] | 20250520193851 | type | 2025-05-20 11:23 | user | finished
-- [x] | 20250520192935 | ddd | 2025-05-20 11:26 | user | finished
-- [x] | 20250520112625 | Make cddd odddffee | 2025-05-20 11:26 | user | finished
-- [x] | 20250520194146 | newnew | 2025-05-20 19:42 | user | finished
-- [x] | 20250520194831 | sddd | 2025-05-20 19:52 | user | finished
-- [x] | 20250520195939 | uuuu | 2025-05-20 19:52 | user | finished
-- [x] | 20250520200208 | Write essay | 2025-05-20 20:02 | user | finished
-- [x] | 20250520200225 | Drink coffee | 2025-05-20 20:02 | user | finished
-- [x] | 20250520200240 | Do something | 2025-05-20 20:03 | user | finished
-- [x] | 20250520202851 | Drink water | 2025-05-20 20:29 | system | finished
-- [x] | 20250520205407 | Come back to the chat | 2025-05-20 20:54 | system | notified
-- [x] | 20250520205820 | Sleep | 2025-05-20 20:59 | user | finished
-- [x] | 20250520210739 | Write journal | 2025-05-20 21:08 | user | finished
-- [x] | 20250520211250 | Laugh | 2025-05-20 21:13 | user | finished
-- [x] | 20250520215247 | Work on the romantic and scary story. | 2025-05-20 21:52 | user | finished
-- [x] | 20250520215439 | Sleep | 2025-05-20 21:53 | user | finished
-- [x] | 20250520215317 | Work on the romantic and scary story. | 2025-05-20 21:53 | user | finished
-- [x] | 20250520215513 | Sleep | 2025-05-20 21:56 | user | notified
-- [x] | 20250520220112 | Wash dishes | 2025-05-20 22:01 | user | notified
-- [x] | 20250520220134 | Wash dishes | 2025-05-20 22:04 | user | notified
-- [x] | 20250520220719 | Write paper | 2025-05-20 22:09 | user | notified
+- [ ] | 20250521132857 | Please tell the system what your name is. | 2023-10-01 10:00 | alice | notified

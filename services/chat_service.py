@@ -59,11 +59,16 @@ class ChatService:
     def remove_agent(self, agent_id: str) -> bool:
         """Remove an agent from the chat service."""
         if agent_id in self.agents:
+            # Mark agent as busy before removal
+            self._handle_agent_busy(agent_id)
+
+            # Remove agent and its state
             del self.agents[agent_id]
             if agent_id in self.agent_ready_events:
                 del self.agent_ready_events[agent_id]
             if agent_id in self.agent_reload_locks:
                 del self.agent_reload_locks[agent_id]
+
             self._system_message(f"{agent_id} has left the chat.")
             return True
         return False
@@ -81,19 +86,28 @@ class ChatService:
         agent_id = new_agent.name
         if agent_id not in self.agents:
             self.add_agent(new_agent)
-            print(f"Agent {agent_id} not found, new agent added")
+            print(f"\nAgent {agent_id} is not in the chat, just added\n")
             self._get_active_agents()
             return True
 
         async with self.agent_reload_locks[agent_id]:
             try:
+                # Mark old agent as busy before replacing
+                self._handle_agent_busy(agent_id)
+
                 # Update agent
                 self.agents[agent_id] = new_agent
+
+                # Reset the ready event for the new agent
+                self.agent_ready_events[agent_id] = asyncio.Event()
+                # New agent starts ready
+                self.agent_ready_events[agent_id].set()
+
                 self._get_active_agents()
 
                 # Notify about reload
                 self._system_message(
-                    f"{agent_id} has been reloaded with new configuration.")
+                    f"\n{agent_id} has been reloaded with new configuration.\n")
 
                 return True
             except Exception as e:
@@ -232,17 +246,14 @@ class ChatService:
 
     async def _try_deliver_queued_messages(self, agent_id: str):
         """Try to deliver queued messages to an agent if they're available."""
-        # Check if agent exists
+        # Check if agent exists and is ready
+        if agent_id not in self.agents or not self.agent_ready_events[agent_id].is_set():
+            return
+
+        # Get unread messages once
         unread_messages = self._find_unread_messages(agent_id)
-        if len(unread_messages) > 0 and self.agent_ready_events[agent_id].is_set():
-            agent = self.agents.get(agent_id)
-            if agent:
-                unread_messages = self._find_unread_messages(agent_id)
-                await self._send_to_agent(agent_id, unread_messages)
-            else:
-                # Agent doesn't exist, remove from queue
-                del self.agent_ready_events[agent_id]
-                print(f"Agent {agent_id} doesn't exist, removing from queue")
+        if len(unread_messages) > 0:
+            await self._send_to_agent(agent_id, unread_messages)
 
     def _greet_user(self):
         """Greet the user."""
@@ -266,7 +277,7 @@ class ChatService:
                     print("\nChat history:")
                     for message_record in self.chat_history:
                         print(
-                            f"From {message_record.sender} to {message_record.receivers}: {message_record.message}")
+                            f"From {message_record.sender} Read by {message_record.readers} Unread {len(message_record.receivers) - len(message_record.readers)}: {message_record.message}")
                     # Restore prompt after chat history
                     print("> ", end="", flush=True)
                     continue

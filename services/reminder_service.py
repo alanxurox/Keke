@@ -255,15 +255,15 @@ class ReminderService:
             self.send_to_chat(message)
             update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
-    async def start(self):
+    def start(self):
         """Start monitoring all pending reminders."""
         self._stop_event.clear()
-        await self.load_active_reminders()
+        asyncio.create_task(self.load_active_reminders())
 
         # Set up file watcher
         self._set_up_file_watcher()
 
-    async def stop(self):
+    def stop(self):
         """Stop all reminder monitoring tasks."""
         self._stop_event.set()
 
@@ -457,7 +457,7 @@ async def handle_commands():
     print_help()
 
     # Start the global reminder service
-    await reminder_service.start()
+    reminder_service.start()
 
     while True:
         try:
@@ -507,7 +507,7 @@ async def handle_commands():
 
             elif cmd == "exit":
                 print("\nShutting down Reminder Service...")
-                await reminder_service.stop()
+                reminder_service.stop()
                 break
 
             else:
@@ -516,7 +516,7 @@ async def handle_commands():
 
         except KeyboardInterrupt:
             print("\nExiting Reminder System. Goodbye!")
-            await reminder_service.stop()
+            reminder_service.stop()
             break
 
         except Exception as e:
