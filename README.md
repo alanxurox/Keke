@@ -19,10 +19,13 @@ This will:
 - [x] Group chat functionality
 - [x] Message forwarding
 - [x] Reminder system
-  - [ ] BUG: no chat message when notifying
-  - [ ] BUG: current need to update real time
+  - [x] BUG: no chat message when notifying
+  - [x] BUG: current need to update real time
   - [ ] FEATURE: recurring reminder
-- [ ] Agent hot-reload (join and leave the chat room)
+- [x] Agent hot-reload (join and leave the chat room)
+  - [ ] BUG: the agent always tend to use the reminder even not necessary
+  - [ ] FEATURE: create cmd for reloading new agents from a different file
+
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
