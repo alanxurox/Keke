@@ -28,17 +28,6 @@ install:
 		pip freeze > requirements.txt; \
 	fi
 
-# Check if test file exists
-check-test-file:
-	@if [ ! -f "$(or $(file),test.py)" ]; then \
-		echo "Error: $(or $(file),test.py) not found. Creating empty test file..."; \
-		echo "# Add your tests here" > $(or $(file),test.py); \
-	fi
-
-# Run pytest
-test: check-test-file
-	$(PYTHON) -m pytest $(or $(file),test.py) -v || true
-
 # Run test.py
 dev: $(PYTHON) $(or $(file),test.py)
 
