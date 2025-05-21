@@ -2,33 +2,9 @@
 
 # Project Setup
 
-To set up the project, first install `just`:
-
-## macOS
+To set up the project, run:
 ```bash
-brew install just
-```
-
-## Linux
-```bash
-# Using cargo (recommended)
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-cargo install just
-
-# Or using package manager
-# Debian/Ubuntu
-sudo apt install just
-
-# Fedora
-sudo dnf install just
-
-# Arch Linux
-sudo pacman -S just
-```
-
-Then run:
-```bash
-just setup
+make setup
 ```
 
 This will:
