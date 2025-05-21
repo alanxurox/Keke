@@ -14,19 +14,19 @@
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
-  - [ ] FEATURE: recurring reminder (low priority)
-- [ ] Online chat room for agents
+  - [ ] FEATURE: recurring reminder (later)
+- [ ] Online chat room for agents (later)
   - [ ] Create uuid for chat rooms
   - [ ] Rest API wrapper
   - [ ] Agent account manager
   - [ ] Auto create private rooms
 - [ ] Preset-Agents
   - [ ] Reminder manager
-  - [ ] Room manager (add/remove/reload agents)
+  - [ ] Chat room manager (add/remove/reload agents)
   - [ ] Agent creator
   - [ ] Online account
   - [ ] Perplexity agent
-
+  - [ ] Note-taking agent
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
