@@ -4,6 +4,11 @@ PYTHON := $(if $(VIRTUAL_ENV),$(VIRTUAL_ENV)/bin/python,python3)
 # Default target
 .DEFAULT_GOAL := help
 
+# Activate conda environment
+activate:
+	@echo "Activating conda environment 'keke'..."
+	@conda activate keke
+
 # Setup the development environment
 setup:
 	@echo "Setting up development environment..."
