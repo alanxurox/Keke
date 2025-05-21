@@ -1,26 +1,31 @@
+# Set default shell
+SHELL := /bin/zsh
+
 # Python interpreter
-PYTHON := $(if $(VIRTUAL_ENV),$(VIRTUAL_ENV)/bin/python,python3)
+PYTHON := python3
+VENV := .venv
 
 # Default target
 .DEFAULT_GOAL := help
 
-# Activate conda environment
-activate:
-	@echo "Activating conda environment 'keke'..."
-	@conda activate keke
-
 # Setup the development environment
 setup:
 	@echo "Setting up development environment..."
-	@chmod +x setup.sh
-	@./setup.sh
-
+	@if [ ! -d "$(VENV)" ]; then \
+		echo "Creating virtual environment..."; \
+		$(PYTHON) -m venv $(VENV); \
+	fi
+	@echo "Installing dependencies..."
+	@. $(VENV)/bin/activate && \
+	make install
 # Install dependencies
 install:
 	@if [ "$(filter-out $@,$(MAKECMDGOALS))" != "" ]; then \
-		pip install $(filter-out $@,$(MAKECMDGOALS)) && pip freeze > requirements.txt; \
+		source $(VENV)/bin/activate && pip install $(filter-out $@,$(MAKECMDGOALS)) && \
+		pip freeze > requirements.txt; \
 	else \
-		pip install -r requirements.txt; \
+		source $(VENV)/bin/activate && pip install -r requirements.txt && \
+		pip freeze > requirements.txt; \
 	fi
 
 # Check if test file exists
@@ -35,8 +40,7 @@ test: check-test-file
 	$(PYTHON) -m pytest $(or $(file),test.py) -v || true
 
 # Run test.py
-dev: check-test-file
-	$(PYTHON) $(or $(file),test.py)
+dev: $(PYTHON) $(or $(file),test.py)
 
 # Clean up Python cache files
 clean:

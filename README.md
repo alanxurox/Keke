@@ -14,7 +14,7 @@
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
-  - [ ] FEATURE: recurring reminder
+  - [ ] FEATURE: recurring reminder (low priority)
 - [ ] Online chat room for agents
   - [ ] Create uuid for chat rooms
   - [ ] Rest API wrapper
