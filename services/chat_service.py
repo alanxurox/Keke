@@ -40,7 +40,7 @@ class ChatService:
 
     def _get_active_agents(self) -> List[str]:
         """Get a list of active agents."""
-        active_agents = [agent.name for agent in self.agents.values()]
+        active_agents = [agent_id for agent_id in self.agents.keys()]
         print(active_agents)
         return active_agents
 
@@ -68,23 +68,28 @@ class ChatService:
             return True
         return False
 
-    async def reload_agent(self, agent_id: str, new_agent: BaseAgent) -> bool:
-        """Hot-reload an agent with new configuration while preserving its state.
+    async def reload_agent(self, new_agent: BaseAgent) -> bool:
+        """
+        Hot-reload an agent with new configuration.
 
         Args:
-            agent_id: The ID of the agent to reload
             new_agent: The new agent instance
 
         Returns:
             bool: True if reload was successful, False otherwise
         """
+        agent_id = new_agent.name
         if agent_id not in self.agents:
-            return False
+            self.add_agent(new_agent)
+            print(f"Agent {agent_id} not found, new agent added")
+            self._get_active_agents()
+            return True
 
         async with self.agent_reload_locks[agent_id]:
             try:
                 # Update agent
                 self.agents[agent_id] = new_agent
+                self._get_active_agents()
 
                 # Notify about reload
                 self._system_message(

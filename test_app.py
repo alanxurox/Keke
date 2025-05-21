@@ -97,6 +97,15 @@ message: str = "the message content"
 receivers: List[str] = ["system] (by default, you will send the message back to the sender unless specified otherwise)
 """
 
+NEW_ALICE_INSTRUCTIONS = """
+Your name is Alice. But your actual name is New Alice.
+
+output_type: MessageRecord
+sender: str = "alice"
+message: str = "the message content"
+receivers: List[str] = ["system] (by default, you will send the message back to the sender unless specified otherwise)
+"""
+
 BOB_INSTRUCTIONS = """
 Your name is Bob.
 
@@ -110,6 +119,12 @@ receivers: List[str] = ["system] (by default, you will send the message back to 
 ALICE_CONFIG = {
     "name": "alice",
     "instructions": ALICE_INSTRUCTIONS,
+    "output_type": MessageRecord,
+}
+
+NEW_ALICE_CONFIG = {
+    "name": "alice",
+    "instructions": NEW_ALICE_INSTRUCTIONS,
     "output_type": MessageRecord,
 }
 
@@ -138,19 +153,29 @@ async def demonstrate_hot_reload(chat: ChatService):
     # Send a test message
     chat.user_input(
         "hi, please ask the agent 'alice' to tell you what's her name")
-    # await asyncio.sleep(10)  # Wait for response
+    await asyncio.sleep(10)
 
-    # # Create new agent with different config
-    # bob = BaseAgent(**BOB_CONFIG)
+    # Create new agent with different config
+    bob = BaseAgent(**BOB_CONFIG)
 
-    # # Hot-reload the agent
-    # print("\nHot-reloading agent...")
-    # await chat.reload_agent("alice", bob)
+    # Hot-reload the agent
+    print("\nHot-reloading agent...")
+    await chat.reload_agent(bob)
 
-    # # Send another test message
-    # chat.user_input(
-    #     "hi, please call the agent 'alice' and ask it what's her name")
-    # await asyncio.sleep(2)  # Wait for response
+    # Send another test message
+    chat.user_input(
+        "hi, please call the agent 'alice' and ask it what's her name")
+    await asyncio.sleep(10)
+
+    new_alice = BaseAgent(**NEW_ALICE_CONFIG)
+    await chat.reload_agent(new_alice)
+
+    chat.user_input(
+        "hi, please call the agent 'alice' and ask it what's her name")
+
+    chat.user_input(
+        "hi, please call the agent 'alice' and ask it what's her actual name")
+    await asyncio.sleep(10)
 
 
 async def main():
