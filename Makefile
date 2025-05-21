@@ -29,7 +29,8 @@ install:
 	fi
 
 # Run test.py
-dev: $(PYTHON) $(or $(file),test.py)
+test: 
+	$(PYTHON) $(or $(file),test.py)
 
 # Clean up Python cache files
 clean:
@@ -43,15 +44,6 @@ clean:
 	find . -type d -name ".pytest_cache" -exec rm -r {} +
 	find . -type d -name ".coverage" -exec rm -r {} +
 
-# Run linting
-lint:
-	$(PYTHON) -m flake8 .
-	$(PYTHON) -m mypy .
-
-# Format code
-format:
-	$(PYTHON) -m black .
-	$(PYTHON) -m isort .
 
 # Show help
 help:
@@ -59,11 +51,8 @@ help:
 	@echo "  make setup                     - Set up the development environment"
 	@echo "  make install <package_name>    - Install a package and update requirements.txt"
 	@echo "  make install                   - Install all dependencies from requirements.txt"
-	@echo "  make test [file=test.py]       - Run pytest on specified file (default: test.py)"
-	@echo "  make dev [file=test.py]        - Run specified file directly (default: test.py)"
+	@echo "  make test [file=test.py]        - Run specified file directly (default: test.py)"
 	@echo "  make clean                     - Remove Python cache files"
-	@echo "  make lint                      - Run linting checks"
-	@echo "  make format                    - Format code using black and isort"
 	@echo "  make help                      - Show this help message"
 
 # Allow passing arguments to install target
