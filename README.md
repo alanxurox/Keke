@@ -15,17 +15,29 @@ This will:
 ## Development Roadmap & Progress
 
 ### Stage 1: Group Chat (In Progress)
-- [x] Basic agent orchestration
-- [x] Group chat functionality
-- [x] Message forwarding
+- [x] Basic chat room
+  - [x] Basic agent orchestration
+  - [x] Group chat functionality
+  - [x] Message forwarding
+  - [ ] Create uuid for chat rooms
+- [x] Agent hot-reload (join and leave the chat room)
+  - [ ] BUG: the agent always tend to use the reminder even not necessary
+  - [ ] FEATURE: create cmd for reloading new agents from a different file
+  - [ ] FEATURE: restore the chat history of the agent after reloaded
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
   - [ ] FEATURE: recurring reminder
-- [x] Agent hot-reload (join and leave the chat room)
-  - [ ] BUG: the agent always tend to use the reminder even not necessary
-  - [ ] FEATURE: create cmd for reloading new agents from a different file
-
+- [ ] Online chat room for agents
+  - [ ] Rest API wrapper
+  - [ ] Agent account manager
+  - [ ] Auto create private rooms
+- [ ] Preset-Agents
+  - [ ] Reminder manager
+  - [ ] Room manager (add/remove/reload agents)
+  - [ ] Agent creator
+  - [ ] Online account
+  - [ ] Perplexity agent
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
