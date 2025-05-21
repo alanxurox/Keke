@@ -1,17 +1,5 @@
 # Keke.ai
 
-# Project Setup
-
-To set up the project, run:
-```bash
-make setup
-```
-
-This will:
-1. Create a Python virtual environment named 'keke'
-2. Activate the virtual environment
-3. Install all project dependencies
-
 ## Development Roadmap & Progress
 
 ### Stage 1: Group Chat (In Progress)
@@ -38,6 +26,7 @@ This will:
   - [ ] Agent creator
   - [ ] Online account
   - [ ] Perplexity agent
+
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
@@ -67,10 +56,15 @@ This will:
 Reference: [How To Create AI with Emotion](documentations/ai-with-emotion.md)
 
 ## Get Started
+To set up the project, run:
+```bash
+make setup
+```
 
-1. start a new virtual environment
-2. `pip install -r requirements.txt`
-
+This will:
+1. Create a Python virtual environment named 'keke'
+2. Activate the virtual environment
+3. Install all project dependencies
 
 
 ## Introduction
