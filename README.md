@@ -7,7 +7,6 @@
   - [x] Basic agent orchestration
   - [x] Group chat functionality
   - [x] Message forwarding
-  - [ ] Create uuid for chat rooms
 - [x] Agent hot-reload (join and leave the chat room)
   - [ ] BUG: the agent always tend to use the reminder even not necessary
   - [ ] FEATURE: create cmd for reloading new agents from a different file
@@ -17,6 +16,7 @@
   - [x] BUG: current need to update real time
   - [ ] FEATURE: recurring reminder
 - [ ] Online chat room for agents
+  - [ ] Create uuid for chat rooms
   - [ ] Rest API wrapper
   - [ ] Agent account manager
   - [ ] Auto create private rooms
