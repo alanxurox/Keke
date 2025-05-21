@@ -1,5 +1,13 @@
 # Keke.ai
 
+# Project Setup
+
+To set up the project, run:
+
+```bash
+chmod +x setup.sh && ./setup.sh
+```
+
 ## Development Roadmap & Progress
 
 ### Stage 1: Group Chat (In Progress)
