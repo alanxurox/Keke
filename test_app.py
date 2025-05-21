@@ -28,7 +28,6 @@ def add_reminder_tool(agent_id: str, task_description: str, due_datetime: str) -
         str: The ID of the created reminder
     """
     new_reminder_id = add_reminder(task_description, due_datetime, agent_id)
-    # print(f"Reminder added: '{task_description}' with ID {new_reminder_id}")
     return new_reminder_id
 
 
@@ -57,40 +56,118 @@ def finish_reminder_tool(reminder_id: str) -> bool:
     return True
 
 
+reminder_tools = [add_reminder_tool, list_reminders_tool,
+                  finish_reminder_tool, current_time_tool]
+
+
 SYSTEM_INSTRUCTIONS = f"""
 You are a helpful agent that will collaborate with human and other agents in a group chat.
 Whenever you reply, specify the receiver of the message in the message record.
 
-the following tools are available:
+# Reminder Service
+the following tools are available for you to control the reminder service:
 - add_reminder_tool: add a reminder to the reminder service
 - list_reminders_tool: list all reminders
 - finish_reminder_tool: finish a reminder
 
-you must use the reminder tools whenever needed. 
+**you must use the reminder tools whenever needed.**
+**when you add new reminders, you must use the current_time_tool to get the current time.**
 
-when you add new reminders, you must use the current_time_tool to get the current time.
+# Redirecting to other agents
+you can redirect the message to other agents by specifying the receiver in the message record.
+the following receivers are available:
+- "user": the user
+- "system": the system
+- "specific_agent_name": a specific agent
+
+when you redirect the message to other agents, you need to either ask that specific agent to reply directly to the user.
 
 output_type: MessageRecord
 sender: str = "system"
 message: str = "the message content"
 receivers: List[str] = receiver_names (you can chose from "user" or "specific_agent_name")
-
 """
 
-agent_instructions = [
-    {"name": "system", "instructions": SYSTEM_INSTRUCTIONS, "output_type": MessageRecord, "tools": [add_reminder_tool, list_reminders_tool, finish_reminder_tool, current_time_tool]}]
+ALICE_INSTRUCTIONS = """
+Your name is Alice.
+
+output_type: MessageRecord
+sender: str = "alice"
+message: str = "the message content"
+receivers: List[str] = ["system] (by default, you will send the message back to the sender unless specified otherwise)
+"""
+
+BOB_INSTRUCTIONS = """
+Your name is Bob.
+
+output_type: MessageRecord
+sender: str = "bob"
+message: str = "the message content"
+receivers: List[str] = ["system] (by default, you will send the message back to the sender unless specified otherwise)
+"""
+
+# Create two different configurations for the agents
+ALICE_CONFIG = {
+    "name": "alice",
+    "instructions": ALICE_INSTRUCTIONS,
+    "output_type": MessageRecord,
+}
+
+BOB_CONFIG = {
+    "name": "bob",
+    "instructions": BOB_INSTRUCTIONS,
+    "output_type": MessageRecord,
+}
+
+SYSTEM_CONFIG = {
+    "name": "system",
+    "instructions": SYSTEM_INSTRUCTIONS,
+    "output_type": MessageRecord,
+    # "tools": reminder_tools
+}
+
+
+async def demonstrate_hot_reload(chat: ChatService):
+    """Demonstrate the hot-reload capabilities of the chat service."""
+    print("\nDemonstrating hot-reload capabilities...")
+
+    # Create initial agent
+    alice = BaseAgent(**ALICE_CONFIG)
+    chat.add_agent(alice)
+
+    # Send a test message
+    chat.user_input(
+        "hi, please ask the agent 'alice' to tell you what's her name")
+    # await asyncio.sleep(10)  # Wait for response
+
+    # # Create new agent with different config
+    # bob = BaseAgent(**BOB_CONFIG)
+
+    # # Hot-reload the agent
+    # print("\nHot-reloading agent...")
+    # await chat.reload_agent("alice", bob)
+
+    # # Send another test message
+    # chat.user_input(
+    #     "hi, please call the agent 'alice' and ask it what's her name")
+    # await asyncio.sleep(2)  # Wait for response
 
 
 async def main():
     chat = ChatService("AI Collaboration Room")
-    # chat.chat_logging = True
+    chat.chat_logging = True
     chat.start()
-    send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
-    reminder_service = ReminderService(send_to_chat)
-    await reminder_service.start()
 
-    for agent_instruction in agent_instructions:
-        chat.add_agent(BaseAgent(**agent_instruction))
+    # send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
+    # reminder_service = ReminderService(send_to_chat)
+    # await reminder_service.start()
+
+    # Create initial system agent
+    system = BaseAgent(**SYSTEM_CONFIG)
+    chat.add_agent(system)
+
+    # Demonstrate hot-reload
+    await demonstrate_hot_reload(chat)
 
     try:
         # Wait for the input task to complete (when user types 'exit')

@@ -2,11 +2,39 @@
 
 # Project Setup
 
-To set up the project, run:
+To set up the project, first install `just`:
 
+## macOS
 ```bash
-chmod +x setup.sh && ./setup.sh
+brew install just
 ```
+
+## Linux
+```bash
+# Using cargo (recommended)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+cargo install just
+
+# Or using package manager
+# Debian/Ubuntu
+sudo apt install just
+
+# Fedora
+sudo dnf install just
+
+# Arch Linux
+sudo pacman -S just
+```
+
+Then run:
+```bash
+just setup
+```
+
+This will:
+1. Create a Python virtual environment named 'keke'
+2. Activate the virtual environment
+3. Install all project dependencies
 
 ## Development Roadmap & Progress
 

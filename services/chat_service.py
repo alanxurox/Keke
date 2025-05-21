@@ -1,4 +1,4 @@
-from typing import List, Dict
+from typing import List, Dict, Optional
 import re
 import asyncio
 from pprint import pprint
@@ -15,7 +15,7 @@ class MessageRecord(BaseModel):
         sender: The ID of the message sender
         message: The content of the message
         timestamp: When the message was sent
-        receivers: List of agent IDs mentioned in the message, must be "user" or "system" or a valid agent ID
+        receivers: List of agent IDs mentioned in the message, can be "user" or "system" or a valid agent ID
         readers: List of agent IDs that have read the message
     """
     sender: str
@@ -36,24 +36,64 @@ class ChatService:
         self.running = False
         self.chat_logging = False
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
+        self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
+
+    def _get_active_agents(self) -> List[str]:
+        """Get a list of active agents."""
+        active_agents = [agent.name for agent in self.agents.values()]
+        print(active_agents)
+        return active_agents
 
     # manage agents
     def add_agent(self, agent: BaseAgent) -> str:
         """Add an agent to the chat service."""
-        # Generate a unique agent ID if none provided
-        self.agents[agent.name] = agent
-        self.agent_ready_events[agent.name] = asyncio.Event()
-        self.agent_ready_events[agent.name].set()  # Initially agents are ready
+        agent_id = agent.name
+        self.agents[agent_id] = agent
+        self.agent_ready_events[agent_id] = asyncio.Event()
+        self.agent_ready_events[agent_id].set()  # Initially agents are ready
+        self.agent_reload_locks[agent_id] = asyncio.Lock()
 
-        self._system_message(f"{agent.name} has joined the chat.")
-        return agent.name
+        self._system_message(f"{agent_id} has joined the chat.")
+        self._get_active_agents()
 
     def remove_agent(self, agent_id: str) -> bool:
         """Remove an agent from the chat service."""
         if agent_id in self.agents:
             del self.agents[agent_id]
+            if agent_id in self.agent_ready_events:
+                del self.agent_ready_events[agent_id]
+            if agent_id in self.agent_reload_locks:
+                del self.agent_reload_locks[agent_id]
             self._system_message(f"{agent_id} has left the chat.")
             return True
+        return False
+
+    async def reload_agent(self, agent_id: str, new_agent: BaseAgent) -> bool:
+        """Hot-reload an agent with new configuration while preserving its state.
+
+        Args:
+            agent_id: The ID of the agent to reload
+            new_agent: The new agent instance
+
+        Returns:
+            bool: True if reload was successful, False otherwise
+        """
+        if agent_id not in self.agents:
+            return False
+
+        async with self.agent_reload_locks[agent_id]:
+            try:
+                # Update agent
+                self.agents[agent_id] = new_agent
+
+                # Notify about reload
+                self._system_message(
+                    f"{agent_id} has been reloaded with new configuration.")
+
+                return True
+            except Exception as e:
+                print(f"Error reloading agent {agent_id}: {e}")
+                return False
 
     # manage messages
     def _parse_mentions(self, message: str) -> List[str]:
@@ -65,8 +105,8 @@ class ChatService:
 
         message_record: MessageRecord = MessageRecord(
             sender="system",
-            message=f"System: {message} @all",
-            receivers=["user", "system"],
+            message=f"System: {message}",
+            receivers=["user"],
         )
 
         self.send_to_chat(message_record)
@@ -127,6 +167,17 @@ class ChatService:
         for message_record in message_records:
             message_record.readers.append(agent_id)
 
+    def message_to_chat_history(self, agent_id: str, message_records: List[MessageRecord]) -> List[TResponseInputItem]:
+        chat_history: List[TResponseInputItem] = []
+        for message_record in message_records:
+            if message_record.sender == agent_id:
+                chat_history.append(
+                    {"role": "assistant", "content": message_record.message})
+            else:
+                chat_history.append(
+                    {"role": "user", "content": message_record.message})
+        return chat_history
+
     async def _send_to_agent(self, agent_id: str, message_records: List[MessageRecord]):
         """Send all the unread messages to the mentioned agent.
 
@@ -134,36 +185,32 @@ class ChatService:
             agent_id: The ID of the specific agent to send the message to
             message_records: A list of message records to send
         """
+        if agent_id not in self.agents:
+            return
 
-        agent = self.agents.get(agent_id)
-        if agent:
-            try:
-                # Mark agent as busy using the event system
-                self._handle_agent_busy(agent_id)
+        try:
+            # Mark agent as busy using the event system
+            self._handle_agent_busy(agent_id)
+            chat_history = self.message_to_chat_history(
+                agent_id, message_records)
+            message = await self.agents[agent_id].run(chat_history=chat_history)
+            self.send_to_chat(message)
+            self._read_message_records(agent_id, message_records)
 
-                # parse message_records to chat_history
-                chat_history: List[TResponseInputItem] = []
-                for records in message_records:
-                    chat_history.append(
-                        {"role": records.sender, "content": records.message})
+            # Mark agent as ready again
+            self._handle_agent_ready(agent_id)
 
-                message = await agent.run(chat_history=chat_history)
-
-                self.send_to_chat(message)
-                self._read_message_records(agent_id, message_records)
-
-                # Mark agent as ready again
-                self._handle_agent_ready(agent_id)
-
-                print()
-            except Exception as e:
-                print(f"Error sending message to {agent_id}: {e}")
-                # Ensure agent is marked as ready even on error
-                self._handle_agent_ready(agent_id)
-                return None
+            print()
+        except Exception as e:
+            print(f"Error sending message to {agent_id}: {e}")
+            # Ensure agent is marked as ready even on error
+            self._handle_agent_ready(agent_id)
+            return None
 
     def _handle_agent_busy(self, agent_id: str):
         """Mark an agent as busy using the event system."""
+        if agent_id in self.agent_ready_events:
+            self.agent_ready_events[agent_id].clear()
 
     def _handle_agent_ready(self, agent_id: str):
         """Mark an agent as ready using the event system and deliver any pending messages."""
@@ -192,12 +239,16 @@ class ChatService:
                 del self.agent_ready_events[agent_id]
                 print(f"Agent {agent_id} doesn't exist, removing from queue")
 
-    async def handle_user_input(self):
-        """Handle continuous user input in an asynchronous way."""
-        print("\nWelcome to the AI Collaboration Room! Type your messages and press Enter to send.")
+    def _greet_user(self):
+        """Greet the user."""
+        print("Type your messages and press Enter to send.")
         print("Type 'CHAT' to print the chat history.")
         print("Type 'LOG' to toggle logging.")
+        print("Type 'AGENTS' to print the list of active agents.")
         print("Type 'EXIT' to quit the chat.\n")
+
+    async def handle_user_input(self):
+        """Handle continuous user input in an asynchronous way."""
         print("> ", end="", flush=True)  # Initial prompt
 
         while self.running:
@@ -207,7 +258,10 @@ class ChatService:
                 user_input = await loop.run_in_executor(None, lambda: input().strip())
 
                 if user_input == "CHAT":
-                    pprint(self.chat_history)
+                    print("\nChat history:")
+                    for message_record in self.chat_history:
+                        print(
+                            f"From {message_record.sender} to {message_record.receivers}: {message_record.message}")
                     # Restore prompt after chat history
                     print("> ", end="", flush=True)
                     continue
@@ -217,6 +271,9 @@ class ChatService:
                         f"Logging {'enabled' if self.chat_logging else 'disabled'}")
                     # Restore prompt after logging message
                     print("> ", end="", flush=True)
+                    continue
+                elif user_input == "AGENTS":
+                    self._get_active_agents()
                     continue
 
                 # Check if user wants to exit
@@ -241,8 +298,8 @@ class ChatService:
     def start(self):
         """Start the chat service."""
         if not self.running:
+            self._greet_user()
             self.running = True
-            # We no longer need the _check_unread_messages task
             self.should_stop = asyncio.create_task(self.handle_user_input())
 
     def stop(self):

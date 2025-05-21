@@ -12,7 +12,7 @@ install package="":
 
 # Run tests
 test:
-    {{python}} -m pytest test_app.py -v
+    {{python}} -m pytest test.py -v
 
 # Clean up Python cache files
 clean:
