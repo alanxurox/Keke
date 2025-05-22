@@ -21,7 +21,7 @@ class ChatService:
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
         self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
 
-    def _get_active_agents(self) -> List[str]:
+    def get_active_agents(self) -> List[str]:
         """Get a list of active agents."""
         active_agents = [agent_id for agent_id in self.agents.keys()]
         print(active_agents)
@@ -37,7 +37,7 @@ class ChatService:
         self.agent_reload_locks[agent_id] = asyncio.Lock()
 
         self._system_message(f"{agent_id} has joined the chat.")
-        self._get_active_agents()
+        self.get_active_agents()
         return agent_id
 
     def remove_agent(self, agent_id: str) -> bool:
@@ -71,7 +71,7 @@ class ChatService:
         if agent_id not in self.agents:
             self.add_agent(new_agent)
             print(f"\nAgent {agent_id} is not in the chat, just added\n")
-            self._get_active_agents()
+            self.get_active_agents()
             return True
 
         async with self.agent_reload_locks[agent_id]:
@@ -87,7 +87,7 @@ class ChatService:
                 # New agent starts ready
                 self.agent_ready_events[agent_id].set()
 
-                self._get_active_agents()
+                self.get_active_agents()
 
                 # Notify about reload
                 self._system_message(
@@ -279,7 +279,7 @@ class ChatService:
                     print("> ", end="", flush=True)
                     continue
                 elif user_input == "AGENTS":
-                    active_agents = self._get_active_agents()
+                    active_agents = self.get_active_agents()
                     print("\nActive agents:", active_agents)
                     print("> ", end="", flush=True)
                     continue
@@ -359,4 +359,3 @@ class ChatService:
     def stop(self):
         """Stop the chat service."""
         self.running = False
-        self.reminder_service.stop()

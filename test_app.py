@@ -1,12 +1,56 @@
-import datetime
 from typing import List, Callable
 from services.chat_service import MessageRecord, ChatService
 from base_agent import BaseAgent
-from services.reminder_service import get_reminders, update_reminder, add_reminder, ReminderService, ReminderStatus, Reminder
-from agents import function_tool
-import time
+from services.reminder_service import ReminderService
 import asyncio
 from agent_configs import get_agent_config
+from agent_tools import set_chat_service
+
+
+async def demonstrate_agent_collaboration(chat: ChatService):
+    """Demonstrate how system, reminder manager, and agent manager can collaborate."""
+    print("\nDemonstrating agent collaboration...")
+
+    # Add the three specialized agents
+    system_config = get_agent_config("system")
+    reminder_manager_config = get_agent_config("reminder_manager")
+    agent_manager_config = get_agent_config("agent_manager")
+
+    chat.add_agent(BaseAgent(**system_config))
+    chat.add_agent(BaseAgent(**reminder_manager_config))
+    chat.add_agent(BaseAgent(**agent_manager_config))
+    await asyncio.sleep(2)
+
+    # Test 1: User asks to create a reminder
+    print("\nTest 1: Creating a reminder")
+    chat.user_input("Please remind me to call John tomorrow at 2 PM")
+    await asyncio.sleep(10)
+
+    # Test 2: User asks to check reminders
+    print("\nTest 2: Checking reminders")
+    chat.user_input("Show me all my reminders")
+    await asyncio.sleep(10)
+
+    # Test 3: User asks to add a new agent
+    print("\nTest 3: Adding a new agent")
+    chat.user_input("Can you add a new agent called Bob?")
+    await asyncio.sleep(10)
+
+    # Test 4: User asks to check active agents
+    print("\nTest 4: Checking active agents")
+    chat.user_input("Which agents are currently active?")
+    await asyncio.sleep(10)
+
+    # Test 5: User asks to mark a reminder as complete
+    print("\nTest 5: Completing a reminder")
+    chat.user_input("Please mark my reminder to call John as complete")
+    await asyncio.sleep(10)
+
+    # Test 6: Complex request requiring multiple agents
+    print("\nTest 6: Complex request")
+    chat.user_input(
+        "I need to schedule a meeting with Bob tomorrow at 3 PM and make sure he's available")
+    await asyncio.sleep(15)
 
 
 async def demonstrate_hot_reload(chat: ChatService):
@@ -53,14 +97,19 @@ async def main():
 
     send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
     reminder_service = ReminderService(send_to_chat)
+    # Set the chat service using the function from agent_tools
+    set_chat_service(chat)
     reminder_service.start()
 
     # Create initial system agent
     system_config = get_agent_config("system")
     chat.add_agent(BaseAgent(**system_config))
 
+    # Demonstrate agent collaboration
+    await demonstrate_agent_collaboration(chat)
+
     # Demonstrate hot-reload
-    await demonstrate_hot_reload(chat)
+    # await demonstrate_hot_reload(chat)
 
     try:
         # Wait for the input task to complete (when user types 'exit')
