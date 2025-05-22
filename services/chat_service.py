@@ -7,25 +7,8 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 from agents import TResponseInputItem
 
-
-class MessageRecord(BaseModel):
-    """A message record in the group chat.
-
-    Attributes:
-        sender: The ID of the message sender
-        message: The content of the message
-        timestamp: When the message was sent
-        receivers: List of agent IDs mentioned in the message, can be "user" or "system" or a valid agent ID
-        readers: List of agent IDs that have read the message
-    """
-    sender: str
-    message: str
-    timestamp: str = Field(default_factory=lambda: datetime.now().isoformat())
-    receivers: List[str] = Field(default_factory=list)
-    readers: List[str] = Field(default_factory=list)
-
-    class Config:
-        arbitrary_types_allowed = True
+from agent_configs import list_available_configs, get_agent_config, AGENT_CONFIGS
+from output_types import MessageRecord
 
 
 class ChatService:
@@ -261,6 +244,10 @@ class ChatService:
         print("Type 'CHAT' to print the chat history.")
         print("Type 'LOG' to toggle logging.")
         print("Type 'AGENTS' to print the list of active agents.")
+        print("Type 'ADD <config_name>' to add a new agent from a preset configuration.")
+        print("Type 'REMOVE <agent_name>' to remove an agent.")
+        print("Type 'RELOAD <agent_name>' to reload an agent with its configuration.")
+        print("Type 'CONFIGS' to list all available agent configurations.")
         print("Type 'EXIT' to quit the chat.\n")
 
     async def handle_user_input(self):
@@ -276,8 +263,10 @@ class ChatService:
                 if user_input == "CHAT":
                     print("\nChat history:")
                     for message_record in self.chat_history:
+                        unread_agents = [
+                            r for r in message_record.receivers if r not in message_record.readers]
                         print(
-                            f"From {message_record.sender} Read by {message_record.readers} Unread {len(message_record.receivers) - len(message_record.readers)}: {message_record.message}")
+                            f"From {message_record.sender} Read by {message_record.readers} Unread agents: {unread_agents}: {message_record.message}")
                     # Restore prompt after chat history
                     print("> ", end="", flush=True)
                     continue
@@ -289,10 +278,58 @@ class ChatService:
                     print("> ", end="", flush=True)
                     continue
                 elif user_input == "AGENTS":
-                    self._get_active_agents()
+                    active_agents = self._get_active_agents()
+                    print("\nActive agents:", active_agents)
+                    print("> ", end="", flush=True)
                     continue
-
-                # Check if user wants to exit
+                elif user_input == "CONFIGS":
+                    configs = list_available_configs(AGENT_CONFIGS)
+                    print("\nAvailable agent configurations:", configs)
+                    print("> ", end="", flush=True)
+                    continue
+                elif user_input.startswith("ADD "):
+                    print(
+                        f"Adding agent from config: {user_input[4:].strip()}")
+                    config_name = user_input[4:].strip()
+                    config = get_agent_config(config_name, AGENT_CONFIGS)
+                    if config is None:
+                        print(f"\nConfiguration '{config_name}' not found.")
+                    else:
+                        agent_name = config["name"]
+                        if agent_name in self.agents:
+                            print(f"\nAgent {agent_name} already exists.")
+                        else:
+                            new_agent = BaseAgent(**config)
+                            self.add_agent(new_agent)
+                            print(
+                                f"\nAdded new agent: {agent_name} from config: {config_name}")
+                    print("> ", end="", flush=True)
+                    continue
+                elif user_input.startswith("REMOVE "):
+                    agent_name = user_input[7:].strip()
+                    if self.remove_agent(agent_name):
+                        print(f"\nRemoved agent: {agent_name}")
+                    else:
+                        print(f"\nAgent {agent_name} not found.")
+                    print("> ", end="", flush=True)
+                    continue
+                elif user_input.startswith("RELOAD "):
+                    agent_name = user_input[7:].strip()
+                    if agent_name not in self.agents:
+                        print(f"\nAgent {agent_name} not found.")
+                    else:
+                        config = get_agent_config(agent_name, AGENT_CONFIGS)
+                        if config is None:
+                            print(f"\nConfiguration '{agent_name}' not found.")
+                        else:
+                            new_agent = BaseAgent(**config)
+                            if await self.reload_agent(new_agent):
+                                print(f"\nReloaded agent: {agent_name}")
+                            else:
+                                print(
+                                    f"\nFailed to reload agent: {agent_name}")
+                    print("> ", end="", flush=True)
+                    continue
                 elif user_input == 'EXIT':
                     return True
                 elif user_input == 'REMINDERS':
