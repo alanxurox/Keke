@@ -1,86 +1,60 @@
+from output_types import AgentConfig
 from typing import Dict, List, Optional, Tuple
-from base_agent import BaseAgent
+import importlib
+import os
+import sys
+
+# Add the project root to Python path
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# sys.path.insert(0, PROJECT_ROOT)
+AGENT_CONFIGS_DIR = os.path.join(PROJECT_ROOT, 'agent_configs')
 
 
-def get_agent_config(agent_name: str, configs: Dict[str, dict]) -> dict:
-    """Get the configuration for a specific agent.
+def get_agent_config(agent_name: str) -> AgentConfig:
+    """Get the configuration for a specific agent by scanning the current directory.
 
     Args:
         agent_name: The name of the agent configuration to get
-        configs: Dictionary of available configurations
 
     Returns:
         dict: The agent configuration if found, None otherwise
     """
-    return configs.get(agent_name)
+
+    try:
+        # Import the module
+        module = importlib.import_module(
+            f'.{agent_name}', package='agent_configs')
+
+        # Get the config variable (e.g., ALICE_CONFIG for alice.py)
+        config_var_name = f"{agent_name.upper()}_CONFIG"
+        if hasattr(module, config_var_name):
+            config = getattr(module, config_var_name)
+            return AgentConfig(**config)
+    except Exception as e:
+        print(f"Error loading module {agent_name}: {e}")
+
+    return None
 
 
-def list_available_configs(configs: Dict[str, dict]) -> list:
-    """Get a list of all available agent configurations.
-
-    Args:
-        configs: Dictionary of available configurations
-
-    Returns:
-        list: List of available agent configuration names
-    """
-    return list(configs.keys())
-
-
-def handle_add_agent(config_name: str, configs: Dict[str, dict], existing_agents: Dict[str, BaseAgent]) -> Tuple[bool, str]:
-    """Handle the ADD command for adding a new agent.
-
-    Args:
-        config_name: Name of the configuration to add
-        configs: Dictionary of available configurations
-        existing_agents: Dictionary of currently active agents
+def list_agent_configs() -> List[str]:
+    """List all available agent configurations by scanning the agent_configs directory.
 
     Returns:
-        Tuple[bool, str]: (success status, message)
+        List[str]: A list of agent names found in the config files
     """
-    config = get_agent_config(config_name, configs)
-    if config is None:
-        return False, f"Configuration '{config_name}' not found."
+    agent_names = []
 
-    agent_name = config["name"]
-    if agent_name in existing_agents:
-        return False, f"Agent {agent_name} already exists."
+    # Scan the agent_configs directory
+    for filename in os.listdir(AGENT_CONFIGS_DIR):
+        # Skip __init__.py and other non-config files
+        if not filename.endswith('.py') or filename.startswith('__') or filename == 'utils.py':
+            continue
 
-    return True, agent_name
+        # Get the agent name from the filename (remove .py extension)
+        agent_name = filename[:-3]
 
+        # Try to get the config to verify it's valid
+        if get_agent_config(agent_name) is not None:
+            agent_names.append(agent_name)
 
-def handle_remove_agent(agent_name: str, existing_agents: Dict[str, BaseAgent]) -> Tuple[bool, str]:
-    """Handle the REMOVE command for removing an agent.
-
-    Args:
-        agent_name: Name of the agent to remove
-        existing_agents: Dictionary of currently active agents
-
-    Returns:
-        Tuple[bool, str]: (success status, message)
-    """
-    if agent_name not in existing_agents:
-        return False, f"Agent {agent_name} not found."
-    return True, agent_name
-
-
-def handle_reload_agent(agent_name: str, configs: Dict[str, dict], existing_agents: Dict[str, BaseAgent]) -> Tuple[bool, str, Optional[BaseAgent]]:
-    """Handle the RELOAD command for reloading an agent.
-
-    Args:
-        agent_name: Name of the agent to reload
-        configs: Dictionary of available configurations
-        existing_agents: Dictionary of currently active agents
-
-    Returns:
-        Tuple[bool, str, Optional[BaseAgent]]: (success status, message, new agent instance if successful)
-    """
-    if agent_name not in existing_agents:
-        return False, f"Agent {agent_name} not found.", None
-
-    config = get_agent_config(agent_name, configs)
-    if config is None:
-        return False, f"Configuration '{agent_name}' not found.", None
-
-    new_agent = BaseAgent(**config)
-    return True, agent_name, new_agent
+    return agent_names

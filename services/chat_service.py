@@ -7,7 +7,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 from agents import TResponseInputItem
 
-from agent_configs import list_available_configs, get_agent_config, AGENT_CONFIGS
+from agent_configs import list_agent_configs, get_agent_config
 from output_types import MessageRecord
 
 
@@ -283,7 +283,7 @@ class ChatService:
                     print("> ", end="", flush=True)
                     continue
                 elif user_input == "CONFIGS":
-                    configs = list_available_configs(AGENT_CONFIGS)
+                    configs = list_agent_configs(AGENT_CONFIGS)
                     print("\nAvailable agent configurations:", configs)
                     print("> ", end="", flush=True)
                     continue

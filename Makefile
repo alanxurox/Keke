@@ -28,8 +28,13 @@ install:
 		pip freeze > requirements.txt; \
 	fi
 
+# Run pytest
+test:
+	@echo "Running tests..."
+	@source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest $(or $(args),tests/*.py)
+
 # Run test.py
-test: 
+demo: 
 	$(PYTHON) $(or $(file),test.py)
 
 # Clean up Python cache files
@@ -51,7 +56,8 @@ help:
 	@echo "  make setup                     - Set up the development environment"
 	@echo "  make install <package_name>    - Install a package and update requirements.txt"
 	@echo "  make install                   - Install all dependencies from requirements.txt"
-	@echo "  make test [file=test.py]        - Run specified file directly (default: test.py)"
+	@echo "  make test [args=...]          - Run tests with pytest"
+	@echo "  make demo [file=test.py]       - Run specified file directly (default: test.py)"
 	@echo "  make clean                     - Remove Python cache files"
 	@echo "  make help                      - Show this help message"
 

@@ -27,8 +27,8 @@ class MessageRecord(BaseModel):
 class AgentConfig(BaseModel):
     name: str
     instructions: str
-    output_type: MessageRecord
-    tools: List[Tool]
+    output_type: type = MessageRecord
+    tools: List[Tool] | None = None
 
     model_config = {
         "arbitrary_types_allowed": True

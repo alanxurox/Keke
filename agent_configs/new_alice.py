@@ -1,4 +1,3 @@
-from typing import List
 from output_types import MessageRecord, AgentConfig
 
 
@@ -14,7 +13,7 @@ receivers: List[str] = ["system"] (by default, you will send the message back to
 """
 
 NEW_ALICE_CONFIG: AgentConfig = {
-    "name": "alice",
+    "name": "new_alice",
     "instructions": NEW_ALICE_INSTRUCTIONS,
     "output_type": MessageRecord,
 }

@@ -1,4 +1,3 @@
-from typing import List
 from output_types import MessageRecord, AgentConfig
 
 # Bob agent instructions
