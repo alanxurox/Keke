@@ -1,5 +1,73 @@
 # Keke.ai
 
+## Development Roadmap & Progress
+
+### Stage 1: Group Chat (In Progress)
+- [x] Basic chat room
+  - [x] Basic agent orchestration
+  - [x] Group chat functionality
+  - [x] Message forwarding
+- [x] Agent hot-reload (join and leave the chat room)
+  - [ ] BUG: the agent always tend to use the reminder even not necessary
+  - [ ] FEATURE: create cmd for reloading new agents from a different file
+  - [ ] FEATURE: restore the chat history of the agent after reloaded
+- [x] Reminder system
+  - [x] BUG: no chat message when notifying
+  - [x] BUG: current need to update real time
+  - [ ] FEATURE: recurring reminder (low priority)
+- [ ] Online chat room for agents
+  - [ ] Create uuid for chat rooms
+  - [ ] Rest API wrapper
+  - [ ] Agent account manager
+  - [ ] Auto create private rooms
+- [ ] Preset-Agents
+  - [ ] Reminder manager
+  - [ ] Room manager (add/remove/reload agents)
+  - [ ] Agent creator
+  - [ ] Online account
+  - [ ] Perplexity agent
+
+
+### Stage 2: Memory (In Progress)
+- [x] Basic agent architecture with chat history
+- [ ] Note-taking based on conversations
+- [ ] Daily reflection & data structure (recurring reminder)
+- [ ] Knowledge retrieval
+
+### Stage 3: Obsidian Plugin (Not Started)
+- [ ] Chat
+- [ ] Canvas Plus
+- [ ] Card (Google Keep)
+- [ ] Calendar integration (events & tasks)
+
+### Stage 4: API Dev (Not Started)
+- [ ] Documentation reader
+- [ ] Agent creator and upgrader
+- [ ] API developer
+- [ ] API tester
+
+### Stage 5: Voice Interaction (Not Started) @alanxurox
+![Vocice Architecture](documentations/voice_architecture.pic.jpg)
+- [ ] Voice-to-text (local model)
+- [ ] Identify when to jump into conversation
+- [ ] Natural language output
+
+### Stage 6: AI with Emotion (Not Started)
+Reference: [How To Create AI with Emotion](documentations/ai-with-emotion.md)
+
+## Get Started
+To set up the project, run:
+```bash
+make setup
+```
+
+This will:
+1. Create a Python virtual environment named 'keke'
+2. Activate the virtual environment
+3. Install all project dependencies
+
+
+## Introduction
 Keke is the name of my wife. When I was intially designing the features of my ideal AI companion, her image always came into my mind, and I realized that the ideal experience with AI is just like my life with Keke. This is what my life looks like with Keke:
 
 - When I feel sick, Keke always know what kind of medicine I need to take and will purchase order the medicine I need online (kind like Uber Eat in China) without even asking me and no matter she is by my side or in another city.
@@ -58,7 +126,7 @@ Obsidian Pugin
 
 From a high-level abstraction, Keke's data structure consist of four key folders: Memory, Task, Knowledge, and Relationship. The `Memory` folder stores the information on a dialy basis. This is where Keke take notes of the user everyday. Every night, Keke will reflect what it leanred about the user that day and note down tasks that haven't been done in life and work into the dedicated `Task` folder. Even though the name is task, it is truly a project management tool that Keke uses for keeping track of what the user is working on. The `Knowldege` folder will also be updated at every night's relfection time, when Keke will organize its knowledge about the user in serverl different categories from the user's personal information to the preferences of using a particular app. Notes will be connected with each other using back-links in Obsidian and will also be mapped into a canvas. `Releationship` is where Keke manage the user's connection with others. Consider it as a personal CRM.
 
-_Reference: [Data Structure Design](docs/data-structure.md)_
+_Reference: [Data Structure Design](documentations/data-structure.md)_
 
 ### Agent Architecture
 
@@ -74,7 +142,7 @@ User
 
 <center><strong>Agent Architecture</strong></center>
 
-![Agent Architecture](docs/agent-architecture.png)
+![Agent Architecture](documentations/agent-architecture.png)
 
 ### Agent Orchestration
 
@@ -82,7 +150,7 @@ Smooth communication and collaboration among the team of agents and between agen
 
 <center><strong>The "Group Chat" Mode</strong></center>
 
-![The "Group Chat" Mode](docs/group_chat.png)
+![The "Group Chat" Mode](documentations/group_chat.png)
 
 **Servant Agent (Keke)**
 
@@ -99,65 +167,3 @@ Dev Agent is the one who will be developing new API agents for Keke.
 
 **Group Chat**
 The group chat itself can also be considered as an agent. It maintain all the chat history between agents, and forward messages to the mentioned agents. Because each agent can only function sequencially and take new input when it fihishes the output, the group chat agent will also keep all the unread messages for each agent until they are done with the task and free to take new instructions. The Group Chat Agent can also call a agent after a period of time or when certain condition is met. So all the agents can work asychonously and across the time.
-
-## Development Roadmap
-
-The roadmap of the development will be divided by the key functionalities of Keke -- Memory, Group Chat, Obsidian Pulgin, API Dev, and Voice Interaction.
-
-### Stage 1: Memory
-
-In this stage, Keke will be able to take notes and remember things. It will also be able to reflect on the past day and plan for the next day.
-
-Key Features:
-
-- Note-taking based on conversations
-- Daily reflection & data structure
-- Knowledge retreval
-- Task management
-
-### Stage 2: Group Chat
-
-In this stage, Keke will be able recruit new Task Agents, manage group chats with them, and update the system settings of each Task Agent.
-
-Key Features:
-
-- Auto-create agent
-- Group chat, forward and reminder
-- Agent upgrade
-
-### Stage 3: Obsidian Plugin
-
-In this stage, we are going to bring Keke to Obsdian via plugins with a set of interfaces such Chat, Canvas, Card, and Calendar.
-
-Key Features:
-
-- Chat
-- Canvas Plus
-- Card (Google Keep)
-- Calendar intergration (events & tasks)
-
-### Stage 4: API Dev
-
-In this stage, we're going to create a specific agent to write client-side API for Keke.
-
-Key Features:
-
-- Document reader
-- API developer
-- API tester
-
-### Stage 5: Voice Interaction
-
-In this stage, we're going to add voice support for Keke.
-
-Key Features:
-
-- Voice-to-text (local model)
-- Identify when to jump into conversation
-- natural language output
-
-### Stage 6: AI with Emotion
-
-In this stage, we're going to add emotion support for Keke.
-
-Reference: [How To Create AI with Emotion](docs/ai-with-emotion.md)

@@ -3,3 +3,5 @@
 __pycache__
 .vscode
 keke_env
+.DS_Store
+.pytest_cache
