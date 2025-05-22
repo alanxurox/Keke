@@ -1,4 +1,4 @@
-from output_types import MessageRecord, AgentConfig
+from output_types import MessageRecord
 
 # Alice agent instructions
 ALICE_INSTRUCTIONS = """
@@ -10,7 +10,7 @@ message: str = "the message content"
 receivers: List[str] = ["system"] (by default, you will send the message back to the sender unless specified otherwise)
 """
 
-ALICE_CONFIG: AgentConfig = {
+ALICE_CONFIG = {
     "name": "alice",
     "instructions": ALICE_INSTRUCTIONS,
     "output_type": MessageRecord,

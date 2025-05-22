@@ -1,4 +1,4 @@
-from output_types import MessageRecord, AgentConfig
+from output_types import MessageRecord
 
 # Bob agent instructions
 BOB_INSTRUCTIONS = """
@@ -10,7 +10,7 @@ message: str = "the message content"
 receivers: List[str] = ["system"] (by default, you will send the message back to the sender unless specified otherwise)
 """
 
-BOB_CONFIG: AgentConfig = {
+BOB_CONFIG = {
     "name": "bob",
     "instructions": BOB_INSTRUCTIONS,
     "output_type": MessageRecord,

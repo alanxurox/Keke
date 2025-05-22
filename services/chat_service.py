@@ -38,6 +38,7 @@ class ChatService:
 
         self._system_message(f"{agent_id} has joined the chat.")
         self._get_active_agents()
+        return agent_id
 
     def remove_agent(self, agent_id: str) -> bool:
         """Remove an agent from the chat service."""
@@ -283,7 +284,7 @@ class ChatService:
                     print("> ", end="", flush=True)
                     continue
                 elif user_input == "CONFIGS":
-                    configs = list_agent_configs(AGENT_CONFIGS)
+                    configs = list_agent_configs()
                     print("\nAvailable agent configurations:", configs)
                     print("> ", end="", flush=True)
                     continue
@@ -291,11 +292,11 @@ class ChatService:
                     print(
                         f"Adding agent from config: {user_input[4:].strip()}")
                     config_name = user_input[4:].strip()
-                    config = get_agent_config(config_name, AGENT_CONFIGS)
+                    config = get_agent_config(config_name)
                     if config is None:
                         print(f"\nConfiguration '{config_name}' not found.")
                     else:
-                        agent_name = config["name"]
+                        agent_name = config.name
                         if agent_name in self.agents:
                             print(f"\nAgent {agent_name} already exists.")
                         else:
@@ -318,11 +319,11 @@ class ChatService:
                     if agent_name not in self.agents:
                         print(f"\nAgent {agent_name} not found.")
                     else:
-                        config = get_agent_config(agent_name, AGENT_CONFIGS)
+                        config = get_agent_config(agent_name)
                         if config is None:
                             print(f"\nConfiguration '{agent_name}' not found.")
                         else:
-                            new_agent = BaseAgent(**config)
+                            new_agent = BaseAgent(**config.model_dump())
                             if await self.reload_agent(new_agent):
                                 print(f"\nReloaded agent: {agent_name}")
                             else:

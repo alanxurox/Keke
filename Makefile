@@ -31,7 +31,12 @@ install:
 # Run pytest
 test:
 	@echo "Running tests..."
-	@source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest $(or $(args),tests/*.py)
+	@if [ -z "$(filter-out $@,$(MAKECMDGOALS))" ]; then \
+		echo "Running all tests..."; \
+		source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest tests/*.py $(args); \
+	else \
+		source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest tests/test_$(filter-out $@,$(MAKECMDGOALS)).py $(args); \
+	fi
 
 # Run test.py
 demo: 
@@ -56,7 +61,8 @@ help:
 	@echo "  make setup                     - Set up the development environment"
 	@echo "  make install <package_name>    - Install a package and update requirements.txt"
 	@echo "  make install                   - Install all dependencies from requirements.txt"
-	@echo "  make test [args=...]          - Run tests with pytest"
+	@echo "  make test                      - Run all tests in tests/ directory"
+	@echo "  make test <target_file>        - Run tests for specified target file (e.g., make test my_module)"
 	@echo "  make demo [file=test.py]       - Run specified file directly (default: test.py)"
 	@echo "  make clean                     - Remove Python cache files"
 	@echo "  make help                      - Show this help message"

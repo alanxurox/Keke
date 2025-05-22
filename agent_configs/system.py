@@ -1,5 +1,6 @@
 from agent_tools import reminder_tools
-from output_types import MessageRecord, AgentConfig
+from output_types import MessageRecord
+from typing import List
 
 # System agent instructions
 SYSTEM_INSTRUCTIONS = f"""
@@ -43,7 +44,7 @@ message: str = "the message content"
 receivers: List[str] = receiver_names (you can chose from "user" or "specific_agent_name")
 """
 
-SYSTEM_CONFIG: AgentConfig = {
+SYSTEM_CONFIG = {
     "name": "system",
     "instructions": SYSTEM_INSTRUCTIONS,
     "output_type": MessageRecord,

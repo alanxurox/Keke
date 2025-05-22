@@ -1,7 +1,10 @@
+"""
+Test the agent_configs module.
+"""
+
 import os
 import pytest
 from agent_configs import get_agent_config, list_agent_configs
-from output_types import AgentConfig
 
 
 def test_get_agent_config_existing():
@@ -9,9 +12,9 @@ def test_get_agent_config_existing():
     # Test with alice config
     config = get_agent_config("alice")
     assert config is not None
-    assert isinstance(config, AgentConfig)
-    assert config.name == "alice"
-    assert hasattr(config, "instructions")
+    assert isinstance(config, dict)
+    assert config["name"] == "alice"
+    assert "instructions" in config
 
 
 def test_get_agent_config_nonexistent():
@@ -78,5 +81,5 @@ def test_list_agent_configs():
     for config_name in configs:
         config = get_agent_config(config_name)
         assert config is not None
-        assert isinstance(config, AgentConfig)
-        assert config.name == config_name
+        assert isinstance(config, dict)
+        assert config["name"] == config_name

@@ -6,7 +6,7 @@ from services.reminder_service import get_reminders, update_reminder, add_remind
 from agents import function_tool
 import time
 import asyncio
-from agent_configs import ALICE_CONFIG, NEW_ALICE_CONFIG, BOB_CONFIG, SYSTEM_CONFIG
+from agent_configs import ALICE_CONFIG, NEW_ALICE_CONFIG, BOB_CONFIG, SYSTEM_CONFIG, get_agent_config
 
 
 async def demonstrate_hot_reload(chat: ChatService):
@@ -57,7 +57,8 @@ async def main():
     reminder_service.start()
 
     # Create initial system agent
-    chat.add_agent(BaseAgent(**SYSTEM_CONFIG))
+    system_config = get_agent_config("system")
+    chat.add_agent(BaseAgent(**system_config))
 
     # Demonstrate hot-reload
     await demonstrate_hot_reload(chat)

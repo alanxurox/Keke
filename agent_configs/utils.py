@@ -1,4 +1,3 @@
-from output_types import AgentConfig
 from typing import Dict, List, Optional, Tuple
 import importlib
 import os
@@ -10,7 +9,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENT_CONFIGS_DIR = os.path.join(PROJECT_ROOT, 'agent_configs')
 
 
-def get_agent_config(agent_name: str) -> AgentConfig:
+def get_agent_config(agent_name: str) -> Optional[Dict]:
     """Get the configuration for a specific agent by scanning the current directory.
 
     Args:
@@ -28,8 +27,7 @@ def get_agent_config(agent_name: str) -> AgentConfig:
         # Get the config variable (e.g., ALICE_CONFIG for alice.py)
         config_var_name = f"{agent_name.upper()}_CONFIG"
         if hasattr(module, config_var_name):
-            config = getattr(module, config_var_name)
-            return AgentConfig(**config)
+            return getattr(module, config_var_name)
     except Exception as e:
         print(f"Error loading module {agent_name}: {e}")
 
