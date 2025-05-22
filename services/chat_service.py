@@ -245,7 +245,7 @@ class ChatService:
         print("Type 'CHAT' to print the chat history.")
         print("Type 'LOG' to toggle logging.")
         print("Type 'AGENTS' to print the list of active agents.")
-        print("Type 'ADD <config_name>' to add a new agent from a preset configuration.")
+        print("Type 'ADD <agent_name>' to add a new agent from a preset configuration.")
         print("Type 'REMOVE <agent_name>' to remove an agent.")
         print("Type 'RELOAD <agent_name>' to reload an agent with its configuration.")
         print("Type 'CONFIGS' to list all available agent configurations.")

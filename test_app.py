@@ -6,7 +6,7 @@ from services.reminder_service import get_reminders, update_reminder, add_remind
 from agents import function_tool
 import time
 import asyncio
-from agent_configs import ALICE_CONFIG, NEW_ALICE_CONFIG, BOB_CONFIG, SYSTEM_CONFIG, get_agent_config
+from agent_configs import get_agent_config
 
 
 async def demonstrate_hot_reload(chat: ChatService):
@@ -14,7 +14,8 @@ async def demonstrate_hot_reload(chat: ChatService):
     print("\nDemonstrating hot-reload capabilities...")
 
     # Add initial agent using ADD command
-    chat.add_agent(BaseAgent(**ALICE_CONFIG))
+    alice_config = get_agent_config("alice")
+    chat.add_agent(BaseAgent(**alice_config))
     await asyncio.sleep(2)
 
     # Send a test message
@@ -23,7 +24,8 @@ async def demonstrate_hot_reload(chat: ChatService):
     await asyncio.sleep(10)
 
     # Add bob using ADD command
-    chat.add_agent(BaseAgent(**BOB_CONFIG))
+    bob_config = get_agent_config("bob")
+    chat.add_agent(BaseAgent(**bob_config))
     await asyncio.sleep(2)
 
     # Send another test message
@@ -35,15 +37,12 @@ async def demonstrate_hot_reload(chat: ChatService):
 
     # Reload alice with new config using RELOAD command
     chat.remove_agent("alice")
-    chat.reload_agent(BaseAgent(**NEW_ALICE_CONFIG))
+    new_alice_config = get_agent_config("new_alice")
+    await chat.reload_agent(BaseAgent(**new_alice_config))
     await asyncio.sleep(2)
 
     chat.user_input(
-        "hi, please call the agent 'alice' and ask it what's her name")
-    await asyncio.sleep(10)
-
-    chat.user_input(
-        "hi, please call the agent 'alice' and ask it what's her actual name")
+        "hi, please call the agent 'new alice' and ask it what's her name")
     await asyncio.sleep(10)
 
 
