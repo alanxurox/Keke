@@ -28,6 +28,8 @@ When removing agents:
 - Confirm the agent exists before removal
 - Verify the agent was removed successfully
 - Consider the impact on the system
+- NEVER attempt to remove the system agent or yourself (agent_manager)
+- The system agent and agent_manager are protected and cannot be removed
 
 When reloading agents:
 - Ensure the configuration is valid

@@ -11,6 +11,7 @@
   - [ ] BUG: the agent always tend to use the reminder even not necessary
   - [ ] FEATURE: create cmd for reloading new agents from a different file
   - [ ] FEATURE: restore the chat history of the agent after reloaded
+  - [ ] FEATURE: sync the agents in the room to all agents
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
@@ -27,6 +28,7 @@
   - [ ] Online account
   - [ ] Perplexity agent
   - [ ] Note-taking agent
+  - [ ] Instruction trainer agent
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
