@@ -1,4 +1,4 @@
-from services.chat_service import MessageRecord
+from chat_room import MessageRecord
 
 
 # New Alice agent instructions

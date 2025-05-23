@@ -6,9 +6,8 @@ from base_agent import BaseAgent
 from datetime import datetime
 from pydantic import BaseModel, Field
 from agents import TResponseInputItem
-
+from chat_room.websocket_server import WebSocketServer, WebSocketMessage
 from agent_configs import list_agent_configs, get_agent_config
-
 
 from typing import List
 from datetime import datetime
@@ -36,7 +35,7 @@ class MessageRecord(BaseModel):
         arbitrary_types_allowed = True
 
 
-class ChatService:
+class ChatRoom:
     def __init__(self, name: str):
         self.name = name
         self.agents: Dict[str, BaseAgent] = {}
@@ -45,6 +44,7 @@ class ChatService:
         self.chat_logging = False
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
         self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
+        self.ws_server = WebSocketServer()
 
     def get_active_agents(self) -> List[str]:
         """Get a list of active agents."""
@@ -130,13 +130,11 @@ class ChatService:
         return re.findall(pattern, message)
 
     def _system_message(self, message: str):
-
         message_record: MessageRecord = MessageRecord(
             sender="system",
             message=f"System: {message}",
             receivers=["user"],
         )
-
         self.send_to_chat(message_record)
 
     def send_to_chat(self, message_record: MessageRecord) -> bool:
@@ -155,6 +153,7 @@ class ChatService:
         if self.chat_logging:
             print(
                 f"[LOG] From {message_record.sender} to {message_record.receivers}: {message_record.message}")
+
         self._deliver_message(message_record)
         return True
 
@@ -172,15 +171,17 @@ class ChatService:
                     self._try_deliver_queued_messages(receiver))
 
     def _send_to_user(self, message_records: List[MessageRecord]):
-        """Parse the messages records and send the message to the user."""
-        # Clear the prompt by printing a newline and backspace
-        print("\r", end="", flush=True)
+        """Parse the messages records and send the message to the user via WebSocket."""
         for message_record in message_records:
             message = message_record.message.replace("@user", "").strip()
-            print(message)  # Print message without newline before
+            ws_message = WebSocketMessage(
+                type="chat",
+                sender=message_record.sender,
+                content=message,
+                timestamp=message_record.timestamp
+            )
+            asyncio.create_task(self.ws_server.broadcast(ws_message))
         self._read_message_records("user", message_records)
-        # Restore the prompt
-        print("> ", end="", flush=True)
 
     def user_input(self, text: str):
         """Send the message from the user to the group chat. Wrap the message with @system to mention the system agent."""
@@ -264,123 +265,11 @@ class ChatService:
         if len(unread_messages) > 0:
             await self._send_to_agent(agent_id, unread_messages)
 
-    def _greet_user(self):
-        """Greet the user."""
-        print("Type your messages and press Enter to send.")
-        print("Type 'CHAT' to print the chat history.")
-        print("Type 'LOG' to toggle logging.")
-        print("Type 'AGENTS' to print the list of active agents.")
-        print("Type 'ADD <agent_name>' to add a new agent from a preset configuration.")
-        print("Type 'REMOVE <agent_name>' to remove an agent.")
-        print("Type 'RELOAD <agent_name>' to reload an agent with its configuration.")
-        print("Type 'CONFIGS' to list all available agent configurations.")
-        print("Type 'EXIT' to quit the chat.\n")
-
-    async def handle_user_input(self):
-        """Handle continuous user input in an asynchronous way."""
-        print("> ", end="", flush=True)  # Initial prompt
-
-        while self.running:
-            try:
-                # Get input from user using asyncio.get_event_loop().run_in_executor
-                loop = asyncio.get_event_loop()
-                user_input = await loop.run_in_executor(None, lambda: input().strip())
-
-                if user_input == "CHAT":
-                    print("\nChat history:")
-                    for message_record in self.chat_history:
-                        unread_agents = [
-                            r for r in message_record.receivers if r not in message_record.readers]
-                        print(
-                            f"From {message_record.sender} Read by {message_record.readers} Unread agents: {unread_agents}: {message_record.message}")
-                    # Restore prompt after chat history
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input == "LOG":
-                    self.chat_logging = not self.chat_logging
-                    print(
-                        f"Logging {'enabled' if self.chat_logging else 'disabled'}")
-                    # Restore prompt after logging message
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input == "AGENTS":
-                    active_agents = self.get_active_agents()
-                    print("\nActive agents:", active_agents)
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input == "CONFIGS":
-                    configs = list_agent_configs()
-                    print("\nAvailable agent configurations:", configs)
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input.startswith("ADD "):
-                    print(
-                        f"Adding agent from config: {user_input[4:].strip()}")
-                    config_name = user_input[4:].strip()
-                    config = get_agent_config(config_name)
-                    if config is None:
-                        print(f"\nConfiguration '{config_name}' not found.")
-                    else:
-                        agent_name = config.name
-                        if agent_name in self.agents:
-                            print(f"\nAgent {agent_name} already exists.")
-                        else:
-                            new_agent = BaseAgent(**config)
-                            self.add_agent(new_agent)
-                            print(
-                                f"\nAdded new agent: {agent_name} from config: {config_name}")
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input.startswith("REMOVE "):
-                    agent_name = user_input[7:].strip()
-                    if self.remove_agent(agent_name):
-                        print(f"\nRemoved agent: {agent_name}")
-                    else:
-                        print(f"\nAgent {agent_name} not found.")
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input.startswith("RELOAD "):
-                    agent_name = user_input[7:].strip()
-                    if agent_name not in self.agents:
-                        print(f"\nAgent {agent_name} not found.")
-                    else:
-                        config = get_agent_config(agent_name)
-                        if config is None:
-                            print(f"\nConfiguration '{agent_name}' not found.")
-                        else:
-                            new_agent = BaseAgent(**config.model_dump())
-                            if await self.reload_agent(new_agent):
-                                print(f"\nReloaded agent: {agent_name}")
-                            else:
-                                print(
-                                    f"\nFailed to reload agent: {agent_name}")
-                    print("> ", end="", flush=True)
-                    continue
-                elif user_input == 'EXIT':
-                    return True
-                elif user_input == 'REMINDERS':
-                    print(self.reminder_service.reminders)
-                    continue
-                else:
-                    # Send the message to the chat
-                    self.user_input(user_input)
-                    # Note: prompt is restored in _send_to_user after agent response
-
-            except KeyboardInterrupt:
-                return True
-            except Exception as e:
-                print(f"An error occurred: {e}")
-                print("> ", end="", flush=True)  # Restore prompt after error
-                return False
-
-    # start and stop the group chat
-    def start(self):
+    async def start(self):
         """Start the chat service."""
         if not self.running:
-            self._greet_user()
             self.running = True
-            self.should_stop = asyncio.create_task(self.handle_user_input())
 
-    def stop(self):
+    async def stop(self):
         """Stop the chat service."""
         self.running = False
