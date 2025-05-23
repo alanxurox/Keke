@@ -40,7 +40,7 @@ test:
 
 # Run test.py
 demo: 
-	$(PYTHON) $(or $(file),demo.py)
+	$(PYTHON) $(or $(filter-out $@,$(MAKECMDGOALS)),$(file),demo.py)
 
 # Clean up Python cache files
 clean:
@@ -63,7 +63,7 @@ help:
 	@echo "  make install                   - Install all dependencies from requirements.txt"
 	@echo "  make test                      - Run all tests in tests/ directory"
 	@echo "  make test <target_file>        - Run tests for specified target file (e.g., make test my_module)"
-	@echo "  make demo [file=demo.py]       - Run specified file directly (default: demo.py)"
+	@echo "  make demo <python_file>        - Run specified file directly (default: demo.py)"
 	@echo "  make clean                     - Remove Python cache files"
 	@echo "  make help                      - Show this help message"
 
