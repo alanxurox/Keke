@@ -81,7 +81,7 @@ def test_parse_mentions(chat_service):
 def test_get_active_agents(chat_service, mock_agent):
     """Test getting list of active agents."""
     chat_service.add_agent(mock_agent)
-    active_agents = chat_service._get_active_agents()
+    active_agents = chat_service.get_active_agents()
     assert mock_agent.name in active_agents
 
 

@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+when you make major changes to a function, update its test file in the tests/ folder if exists.
