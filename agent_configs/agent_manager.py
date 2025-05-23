@@ -1,4 +1,4 @@
-from output_types import MessageRecord
+from services.chat_service import MessageRecord
 from agent_tools import agent_management_tools
 
 # Agent Manager instructions

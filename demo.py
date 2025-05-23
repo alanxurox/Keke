@@ -1,7 +1,7 @@
 from typing import List, Callable
-from services.chat_service import MessageRecord, ChatService
 from base_agent import BaseAgent
 from services.reminder_service import ReminderService
+from services.chat_service import MessageRecord, ChatService
 import asyncio
 from agent_configs import get_agent_config
 from agent_tools import set_chat_service
@@ -10,6 +10,7 @@ from agent_tools import set_chat_service
 async def demonstrate_agent_collaboration(chat: ChatService):
     """Demonstrate how system, reminder manager, and agent manager can collaborate."""
     print("\nDemonstrating agent collaboration...")
+    print("Please open the system_reminders.md file to see the reminders of the agents.")
 
     # Add the three specialized agents
     system_config = get_agent_config("system")

@@ -8,7 +8,7 @@ from enum import Enum
 from config import REMINDER_FILE_PATH
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
-from output_types import MessageRecord
+from services.chat_service import MessageRecord
 from config import REMINDER_DEBUG
 
 

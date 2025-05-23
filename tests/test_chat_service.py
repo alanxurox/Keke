@@ -4,10 +4,9 @@ Test the chat_service module.
 
 import pytest
 import asyncio
-from services.chat_service import ChatService
+from services.chat_service import ChatService, MessageRecord
 from base_agent import BaseAgent
 from agent_configs import get_agent_config
-from output_types import MessageRecord
 
 
 @pytest.fixture

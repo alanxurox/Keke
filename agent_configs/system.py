@@ -1,4 +1,4 @@
-from output_types import MessageRecord
+from services.chat_service import MessageRecord
 from typing import List
 
 # System agent instructions
