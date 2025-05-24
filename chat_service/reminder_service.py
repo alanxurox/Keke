@@ -19,7 +19,7 @@ class ReminderStatus(Enum):
     CANCELLED = "cancelled"
 
 
-class ReminderService:
+class Reminder:
     """
     A class to represent a reminder.
     Attributes:
@@ -39,7 +39,7 @@ class ReminderService:
         self.agent_id = agent_id
 
 
-def parse_reminder_line(line: str) -> ReminderService | None:
+def parse_reminder_line(line: str) -> Reminder | None:
     """
     Parses a single line from the reminder file.
 
@@ -52,7 +52,7 @@ def parse_reminder_line(line: str) -> ReminderService | None:
 
     if match:
         parts = [p.strip() for p in match.groups()]
-        return ReminderService(
+        return Reminder(
             checked=parts[0] == "x",
             id=parts[1],
             task=parts[2],
@@ -72,14 +72,14 @@ def ensure_reminder_file_exists() -> bool:
     """
     if not os.path.exists(REMINDER_FILE_PATH):
         print(
-            f"Reminder file not found. Creating new file at {REMINDER_FILE_PATH}")
+            f"[Reminder] Reminder file not found. Creating new file at {REMINDER_FILE_PATH}\n")
         with open(REMINDER_FILE_PATH, "w") as f:
             f.write("# Reminders\n\n")
         return False
     return True
 
 
-def get_reminders() -> List[ReminderService]:
+def get_reminders() -> List[Reminder]:
     """
     Reads and parses all reminders from the markdown file.
     create the file if it doesn't exist
@@ -93,7 +93,7 @@ def get_reminders() -> List[ReminderService]:
     reminders = []
     if not ensure_reminder_file_exists():
         print(
-            f"Reminder file not found. Creating new file at {REMINDER_FILE_PATH}")
+            f"[Reminder] Reminder file not found. Creating new file at {REMINDER_FILE_PATH}\n")
         return reminders
     with open(REMINDER_FILE_PATH, "r") as f:
         for line in f:
@@ -103,7 +103,7 @@ def get_reminders() -> List[ReminderService]:
     return reminders
 
 
-def save_reminders_to_markdown(reminders: List[ReminderService]) -> bool:
+def save_reminders_to_markdown(reminders: List[Reminder]) -> bool:
     """
     Saves a list of reminders into a markdown file following the format
 
@@ -119,7 +119,7 @@ def save_reminders_to_markdown(reminders: List[ReminderService]) -> bool:
             f.write(header + body)
         return True
     except Exception as e:
-        print(f"Error saving reminders to markdown: {e}")
+        print(f"[Reminder] Error saving reminders to markdown: {e}\n")
         return False
 
 
@@ -177,7 +177,7 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
         pass
 
     reminders = get_reminders()
-    new_reminder = ReminderService(
+    new_reminder = Reminder(
         id=datetime.datetime.now().strftime("%Y%m%d%H%M%S"),
         task=task_description,
         due_str=due_datetime_str,
@@ -188,7 +188,8 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     # Insert at the beginning instead of appending
     reminders.insert(0, new_reminder)
     save_reminders_to_markdown(reminders)
-    print(f"Reminder added: '{task_description}' with ID {new_reminder.id}")
+    print(
+        f"[Reminder] Created '{task_description}' with ID {new_reminder.id}\n")
 
     # If the reminder monitor is running, add this as an active reminder
     asyncio.create_task(reminder_service.add_active_reminder(new_reminder))
@@ -196,13 +197,13 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     return new_reminder.id
 
 
-def parse_reminder_to_message_record(reminder: ReminderService) -> MessageRecord:
+def parse_notification(reminder: Reminder) -> MessageRecord:
     """
     Parses a reminder into a message record.
     """
     return MessageRecord(
         sender="system",
-        message=f"Reminder: {reminder.task} due at {reminder.due_str}",
+        message=notification_format(reminder),
         receivers=[reminder.agent_id]
     )
 
@@ -223,19 +224,29 @@ class ReminderFileHandler(FileSystemEventHandler):
             if current_time - self.last_modified > 0.5:  # Debounce by half a second
                 self.last_modified = current_time
                 if REMINDER_DEBUG:
-                    print(f"Reminder file changed, Updating reminders...")
+                    print(
+                        f"[Reminder] Reminder file changed, Updating reminders...\n")
                 # Use call_soon_threadsafe to schedule the callback in the event loop
                 self.loop.call_soon_threadsafe(
                     lambda: asyncio.create_task(self.callback()))
 
 
-def display_notification(reminder):
-    """Displays a notification to the user."""
-    print("*" * 40)
-    print(f"🔔 REMINDER 🔔")
-    print(f"Task: {reminder.task}")
-    print(f"Due: {reminder.due_str}")
-    print("*" * 40)
+def notification_format(reminder) -> str:
+    """Displays a notification to the user.
+    Args:
+        reminder: The reminder to display
+
+    Returns:
+        str: The notification message
+    """
+    notification = f"""
+{'*' * 40}
+🔔 REMINDER 🔔
+Task: {reminder.task}
+Due: {reminder.due_str}
+{'*' * 40}
+"""
+    return notification
 
 
 class ReminderService:
@@ -246,11 +257,12 @@ class ReminderService:
         self._file_handler = None
         self.chat_server = chat_server
 
-    def push_notification(self, reminder: ReminderService):
-        if REMINDER_DEBUG:
-            display_notification(reminder)
+    def push_notification(self, reminder: Reminder):
+        print(
+            f"[Reminder] Reminder is due: {reminder.task} due at {reminder.due_str}\n")
+
         if self.chat_server is not None:
-            message: MessageRecord = parse_reminder_to_message_record(reminder)
+            message = parse_notification(reminder)
             self.chat_server.broadcast_chat_message(message)
             update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
@@ -276,7 +288,7 @@ class ReminderService:
 
     def _set_up_file_watcher(self):
         if REMINDER_DEBUG:
-            print("Setting up file watcher")
+            print("[Reminder] Setting up file watcher\n")
         self._file_handler = ReminderFileHandler(
             self.sync_reminders, asyncio.get_event_loop())
         self._observer = Observer()
@@ -284,7 +296,7 @@ class ReminderService:
             os.path.abspath(REMINDER_FILE_PATH)), recursive=False)
         self._observer.start()
         if REMINDER_DEBUG:
-            print(f"Watching for changes to {REMINDER_FILE_PATH}")
+            print(f"[Reminder] Watching for changes to {REMINDER_FILE_PATH}\n")
 
     async def load_active_reminders(self):
         """Load active reminders from the markdown file and create tasks for each."""
@@ -300,7 +312,7 @@ class ReminderService:
             asyncio.create_task(self._monitor_reminder(reminder))
             if REMINDER_DEBUG:
                 print(
-                    f"Added active reminder: {reminder.task} (Due: {reminder.due_str})")
+                    f"[Reminder] Added active reminder: {reminder.task} (Due: {reminder.due_str})\n")
 
     async def _monitor_reminder(self, reminder):
         """Monitor a specific reminder until it's due or cancelled."""
@@ -332,10 +344,12 @@ class ReminderService:
 
         except ValueError:
             if REMINDER_DEBUG:
-                print(f"Error parsing values for reminder: {reminder.task}")
+                print(
+                    f"[Reminder] Error parsing values for reminder: {reminder.task}\n")
         except Exception as e:
             if REMINDER_DEBUG:
-                print(f"Error monitoring reminder {reminder.id}: {e}")
+                print(
+                    f"[Reminder] Error monitoring reminder {reminder.id}: {e}\n")
 
     async def sync_reminders(self):
         """Sync active reminders based on current reminders in the file."""
@@ -344,36 +358,23 @@ class ReminderService:
             for reminder in reminders:
                 if reminder.status == ReminderStatus.PENDING and not reminder.checked:
                     if REMINDER_DEBUG:
-                        print(f"Adding active reminder: {reminder.task}")
+                        print(
+                            f"[Reminder] Adding active reminder: {reminder.task}\n")
                     await self.add_active_reminder(reminder)
-
-
-# Global instance of the reminder service
-reminder_service = ReminderService()
-
-
-def display_menu():
-    """Display the main menu options."""
-    print("\n=== Reminder Service ===")
-    print("<add> Add new reminder")
-    print("<list> List all reminders")
-    print("<finish> Mark reminder as finished")
-    print("<cancel> Cancel reminder")
-    print("<exit> Exit")
-    print("=====================")
 
 
 def list_reminders():
     """Display all reminders in a formatted way."""
     reminders = get_reminders()
     if not reminders:
-        print("\nNo reminders found.")
+        print("\n[Reminder] No reminders found.\n")
         return
 
-    print("\nCurrent Reminders:")
-    print("-" * 80)
-    print(f"{'ID':<10} {'Status':<10} {'Due Date':<20} {'Task':<30}")
-    print("-" * 80)
+    print("\n[Reminder] Current Reminders:\n")
+    print("[Reminder] " + "-" * 80 + "\n")
+    print("[Reminder] " +
+          f"{'ID':<10} {'Status':<10} {'Due Date':<20} {'Task':<30}" + "\n")
+    print("[Reminder] " + "-" * 80 + "\n")
 
     for reminder in reminders:
         status_icon = {
@@ -384,25 +385,7 @@ def list_reminders():
         }.get(reminder.status, "?")
 
         print(
-            f"{reminder.id:<10} {status_icon:<10} {reminder.due_str:<20} {reminder.task:<30}")
-
-
-def print_help() -> None:
-    """Print the available commands"""
-    print("\nReminder System Commands:")
-    print("  add <task> [due_datetime]")
-    print("      - Add a new reminder")
-    print("      - due_datetime format: YYYY-MM-DD HH:MM")
-    print("  list")
-    print("      - List all reminders")
-    print("  finish <id>")
-    print("      - Mark a reminder as finished")
-    print("  cancel <id>")
-    print("      - Mark a reminder as cancelled")
-    print("  exit")
-    print("      - Exit the program")
-    print("  help")
-    print("      - Show this help message")
+            f"[Reminder] {reminder.id:<10} {status_icon:<10} {reminder.due_str:<20} {reminder.task:<30}\n")
 
 
 def parse_command(command: str) -> tuple[str, str]:
@@ -450,12 +433,34 @@ def parse_add_args(args: str) -> tuple[str, str]:
     return task, due_datetime
 
 
-async def handle_commands():
+def print_help() -> None:
+    """Print the available commands"""
+    help_text = """
+Reminder System Commands:
+  add <task> [due_datetime]
+      - Add a new reminder
+      - due_datetime format: YYYY-MM-DD HH:MM
+  list
+      - List all reminders
+  finish <id>
+      - Mark a reminder as finished
+  cancel <id>
+      - Mark a reminder as cancelled
+  exit
+      - Exit the program
+  help
+      - Show this help message
+"""
+    print(help_text)
+
+
+async def main():
     """Asynchronous function to handle user commands."""
-    print("Starting Reminder Service...")
+    print("[Reminder] Starting Reminder Service...\n")
     print_help()
 
-    # Start the global reminder service
+    # Start the reminder service
+    reminder_service = ReminderService()
     reminder_service.start()
 
     while True:
@@ -470,61 +475,59 @@ async def handle_commands():
             if cmd == "add":
                 task, due_datetime = parse_add_args(args)
                 if not task:
-                    print("Task description cannot be empty.")
+                    print("[Reminder] Task description cannot be empty.\n")
                     continue
                 if not due_datetime:
-                    print("Due datetime is required in format YYYY-MM-DD HH:MM")
+                    print(
+                        "[Reminder] Due datetime is required in format YYYY-MM-DD HH:MM\n")
                     continue
                 if add_reminder(task, due_datetime, "user"):
-                    print("Reminder added successfully!")
+                    print("[Reminder] Reminder added successfully!\n")
                 else:
-                    print("Failed to add reminder.")
+                    print("[Reminder] Failed to add reminder.\n")
 
             elif cmd == "list":
                 list_reminders()
 
             elif cmd == "finish":
                 if not args:
-                    print("Please provide a reminder ID")
+                    print("[Reminder] Please provide a reminder ID\n")
                     continue
                 if update_reminder(args, ReminderStatus.FINISHED, True):
-                    print("Reminder marked as finished!")
+                    print("[Reminder] Reminder marked as finished!\n")
                 else:
-                    print("Failed to update reminder. Make sure the ID is correct.")
+                    print(
+                        "[Reminder] Failed to update reminder. Make sure the ID is correct.\n")
 
             elif cmd == "cancel":
                 if not args:
-                    print("Please provide a reminder ID")
+                    print("[Reminder] Please provide a reminder ID\n")
                     continue
                 if update_reminder(args, ReminderStatus.CANCELLED, True):
-                    print("Reminder cancelled!")
+                    print("[Reminder] Reminder cancelled!\n")
                 else:
-                    print("Failed to cancel reminder. Make sure the ID is correct.")
+                    print(
+                        "[Reminder] Failed to cancel reminder. Make sure the ID is correct.\n")
 
             elif cmd == "help":
                 print_help()
 
             elif cmd == "exit":
-                print("\nShutting down Reminder Service...")
+                print("\n[Reminder] Shutting down Reminder Service...\n")
                 reminder_service.stop()
                 break
 
             else:
-                print(f"Unknown command: {cmd}")
+                print(f"[Reminder] Unknown command: {cmd}\n")
                 print_help()
 
         except KeyboardInterrupt:
-            print("\nExiting Reminder System. Goodbye!")
+            print("\n[Reminder] Exiting Reminder System. Goodbye!\n")
             reminder_service.stop()
             break
 
         except Exception as e:
-            print(f"Error: {str(e)}")
-
-
-async def main():
-    """Main async function to run the reminder service."""
-    await handle_commands()
+            print(f"[Reminder] Error: {str(e)}\n")
 
 
 if __name__ == "__main__":

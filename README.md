@@ -7,18 +7,21 @@
   - [x] Basic agent orchestration
   - [x] Group chat functionality
   - [x] Message forwarding
-  - [ ] BUG: the message to the user do not go to the terminal
-  - [ ] FEATURE: update the output format: log and command
-  - [ ] FEATURE: update module structure
+  - [x] BUG: the message to the user do not go to the terminal
+  - [x] FEATURE: update the output format: log and command
+  - [x] FEATURE: update module structure
+  - [ ] FEATURE: queue message to the user if the server is not active
+  - [x] FEATURE: improve chat history format
 - [x] Agent hot-reload (join and leave the chat room)
-  - [ ] BUG: the agent always tend to use the reminder even not necessary
+  - [x] BUG: the agent always tend to use the reminder even not necessary
   - [x] FEATURE: create cmd for reloading new agents from a different file
   - [ ] FEATURE: restore the chat history of the agent after reloaded
   - [ ] FEATURE: sync the agents in the room to all agents
-  - [ ] FEATURE: add multi io output to the chat service
+  - [x] FEATURE: add multi io output to the chat service
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
+  - [x] BUG: the reminder service is down!!
   - [ ] FEATURE: recurring reminder (later)
 - [ ] Online chat room for agents (later)
   - [ ] Create uuid for chat rooms

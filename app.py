@@ -1,9 +1,9 @@
 import asyncio
 from base_agent import BaseAgent
-from chat_service import ReminderService, ChatService, ChatServer
+from chat_service import ReminderService, ChatServer
 from chat_service import demo_agent_collaboration, demo_hot_reload
 from agent_configs import get_agent_config
-from agent_tools import set_chat_service
+# from agent_tools import set_chat_service
 
 
 async def main():
@@ -12,7 +12,7 @@ async def main():
     chat = server.chat_service
 
     # Set chat service for agents
-    set_chat_service(chat)
+    # set_chat_service(chat)
 
     # Set up reminder service
     reminder = ReminderService(server)

@@ -28,6 +28,25 @@ class MessageRecord(BaseModel):
         arbitrary_types_allowed = True
 
 
+def format_log_message(message_record: MessageRecord) -> str:
+    """Format a message record into a log message.
+
+    Args:
+        message_record: The message record to format
+
+    Returns:
+        str: Formatted log message
+    """
+    return f"""
+--------------------------------
+Time: {message_record.timestamp}
+From: [{message_record.sender}]
+To: {message_record.receivers}
+Message: {message_record.message}
+--------------------------------
+"""
+
+
 class ChatService:
     def __init__(self, name: str, ws_server: WebSocketServer):
         self.name = name
@@ -141,12 +160,7 @@ class ChatService:
         # Ensure the message contains at least one @mention
 
         self.chat_history.append(message_record)
-        log_message = f"Time: {message_record.timestamp}\n" + \
-            f"From: [{message_record.sender}] \n" + \
-            f"To: {message_record.receivers}\n" + \
-            f"Message: {message_record.message}\n"
-
-        print(log_message)
+        print(format_log_message(message_record))
 
         self._deliver_message(message_record)
         return True
@@ -166,6 +180,10 @@ class ChatService:
 
     def _send_to_user(self, message_records: List[MessageRecord]):
         """Parse the messages records and send the message to the user via WebSocket."""
+        if not self.ws_server.running:
+            print("WebSocket server is not running. Message not sent.")
+            return
+
         for message_record in message_records:
             ws_message = WebSocketMessage(
                 type="chat",
@@ -264,3 +282,8 @@ class ChatService:
     async def stop(self):
         """Stop the chat service."""
         self.running = False
+
+    def clear_chat_history(self):
+        """Clear the chat history."""
+        self.chat_history.clear()
+        self._system_message("Chat history has been cleared.")

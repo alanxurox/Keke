@@ -42,8 +42,8 @@ test:
 	fi
 
 # Run test.py
-demo: 
-	$(PYTHON) $(or $(filter-out $@,$(MAKECMDGOALS)),$(file),demo.py)
+run: 
+	$(PYTHON) $(or $(filter-out $@,$(MAKECMDGOALS)),$(file),app.py)
 
 # Run terminal client
 terminal:
@@ -78,7 +78,7 @@ help:
 	@echo "  make install                   - Install all dependencies from requirements.txt"
 	@echo "  make test                      - Run all tests in tests/ directory"
 	@echo "  make test <target_file>        - Run tests for specified target file (e.g., make test my_module)"
-	@echo "  make demo <python_file>        - Run specified file directly (default: demo.py)"
+	@echo "  make run <python_file>         - Run specified file directly (default: app.py)"
 	@echo "  make terminal                  - Start the terminal client"
 	@echo "  make activate                  - Activate the virtual environment"
 	@echo "  make clean                     - Remove Python cache files"

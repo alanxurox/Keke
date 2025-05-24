@@ -2,6 +2,7 @@ import asyncio
 from datetime import datetime
 from websockets.client import connect
 from .server import WebSocketMessage
+from chat_service import GREETING
 
 
 class WebSocketClient:
@@ -15,6 +16,7 @@ class WebSocketClient:
         self.websocket = await connect(self.uri)
         self.running = True
         print(f"Connected to {self.uri}")
+        print(GREETING)
 
     async def disconnect(self):
         """Disconnect from the WebSocket server."""

@@ -7,32 +7,32 @@ from base_agent import BaseAgent
 from chat_service import ChatService
 
 # Global chat service instance that can be set by the application
-_chat_service: Optional[ChatService] = None
+# _chat_service: Optional[ChatService] = None
 
 
-def set_chat_service(service: ChatService):
-    """Set the chat service instance to be used by the tools.
+# def set_chat_service(service: ChatService):
+#     """Set the chat service instance to be used by the tools.
 
-    Args:
-        service: The ChatService instance to use
-    """
-    global _chat_service
-    _chat_service = service
+#     Args:
+#         service: The ChatService instance to use
+#     """
+#     global _chat_service
+#     _chat_service = service
 
 
-def get_chat_service() -> ChatService:
-    """Get the current chat service instance.
+# def get_chat_service() -> ChatService:
+#     """Get the current chat service instance.
 
-    Returns:
-        ChatService: The current chat service instance
+#     Returns:
+#         ChatService: The current chat service instance
 
-    Raises:
-        RuntimeError: If the chat service has not been initialized
-    """
-    if _chat_service is None:
-        raise RuntimeError(
-            "Chat service not initialized. Call set_chat_service() first.")
-    return _chat_service
+#     Raises:
+#         RuntimeError: If the chat service has not been initialized
+#     """
+#     if _chat_service is None:
+#         raise RuntimeError(
+#             "Chat service not initialized. Call set_chat_service() first.")
+#     return _chat_service
 
 
 @function_tool
