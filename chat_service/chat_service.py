@@ -6,7 +6,7 @@ from base_agent import BaseAgent
 from datetime import datetime
 from pydantic import BaseModel, Field
 from agents import TResponseInputItem
-from chat_room.websocket_server import WebSocketServer, WebSocketMessage
+from websocket import WebSocketServer, WebSocketMessage
 from agent_configs import list_agent_configs, get_agent_config
 
 from typing import List

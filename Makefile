@@ -14,10 +14,13 @@ setup:
 	@if [ ! -d "$(VENV)" ]; then \
 		echo "Creating virtual environment..."; \
 		$(PYTHON) -m venv $(VENV); \
+		echo "Installing dependencies..."; \
+		make activate && make install; \
+	else \
+		echo "Virtual environment already exists. Activating..."; \
+		make activate; \
 	fi
-	@echo "Installing dependencies..."
-	@. $(VENV)/bin/activate && \
-	make install
+	
 # Install dependencies
 install:
 	@if [ "$(filter-out $@,$(MAKECMDGOALS))" != "" ]; then \
@@ -42,6 +45,18 @@ test:
 demo: 
 	$(PYTHON) $(or $(filter-out $@,$(MAKECMDGOALS)),$(file),demo.py)
 
+# Run terminal client
+terminal:
+	@echo "Starting terminal client..."
+	@. $(VENV)/bin/activate && python -m chat_service.terminal_client
+
+# Activate virtual environment
+activate:
+	@echo "Activating virtual environment..."
+	@. $(VENV)/bin/activate && echo "Python path: $$(which python)"
+
+	# TODO: the make activate command is not working as expected.
+
 # Clean up Python cache files
 clean:
 	find . -type d -name "__pycache__" -exec rm -r {} +
@@ -64,6 +79,8 @@ help:
 	@echo "  make test                      - Run all tests in tests/ directory"
 	@echo "  make test <target_file>        - Run tests for specified target file (e.g., make test my_module)"
 	@echo "  make demo <python_file>        - Run specified file directly (default: demo.py)"
+	@echo "  make terminal                  - Start the terminal client"
+	@echo "  make activate                  - Activate the virtual environment"
 	@echo "  make clean                     - Remove Python cache files"
 	@echo "  make help                      - Show this help message"
 

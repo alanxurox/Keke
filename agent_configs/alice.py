@@ -1,4 +1,4 @@
-from chat_room import MessageRecord
+from chat_service import MessageRecord
 
 # Alice agent instructions
 ALICE_INSTRUCTIONS = """

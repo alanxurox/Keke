@@ -1,4 +1,4 @@
-from chat_room import MessageRecord
+from chat_service import MessageRecord
 
 # Bob agent instructions
 BOB_INSTRUCTIONS = """

@@ -1,4 +1,4 @@
-from chat_room import MessageRecord
+from chat_service import MessageRecord
 from agent_tools import reminder_tools
 
 # Reminder Manager agent instructions
