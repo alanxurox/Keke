@@ -49,7 +49,7 @@ class ChatServer:
         await self.ws_server.start()
 
     async def stop(self):
-        """Stop the WebSocket bridge."""
+        """Stop the WebSocket server."""
         self.running = False
         await self.ws_server.stop()
 
@@ -72,8 +72,16 @@ class ChatServer:
             await self._handle_remove_command(content[7:].strip())
         elif content.startswith("RELOAD "):
             await self._handle_reload_command(content[7:].strip())
+        elif content == "RECONNECT":
+            await self._handle_reconnect_command()
         else:
             await self._handle_chat_message(message)
+
+    async def _handle_reconnect_command(self):
+        """Handle the RECONNECT command."""
+        unread_messages = self.chat_service._find_unread_messages("user")
+        if unread_messages:
+            self.chat_service._send_to_user(unread_messages)
 
     async def _handle_history_command(self):
         """Handle the HISTORY command."""

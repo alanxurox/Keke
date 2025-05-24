@@ -4,7 +4,7 @@ Configuration settings for the System
 
 # Reminder System
 # File paths
-REMINDER_FILE_PATH = "system_reminders.md"
+REMINDER_FILE_PATH = "reminder_log.md"
 
 # Monitoring settings
 REMINDER_CHECK_INTERVAL = 10  # seconds

@@ -2,21 +2,16 @@ import asyncio
 from datetime import datetime
 from websockets.client import connect
 from .server import WebSocketMessage
-from chat_service import GREETING
 
 
 class WebSocketClient:
     def __init__(self, uri: str = "ws://localhost:8765"):
         self.uri = uri
         self.websocket = None
-        self.running = False
 
     async def connect(self):
         """Connect to the WebSocket server."""
         self.websocket = await connect(self.uri)
-        self.running = True
-        print(f"Connected to {self.uri}")
-        print(GREETING)
 
     async def disconnect(self):
         """Disconnect from the WebSocket server."""
@@ -77,12 +72,3 @@ class WebSocketClient:
         except Exception as e:
             print(f"Error running client: {e}")
             await self.disconnect()
-
-
-async def main():
-    client = WebSocketClient()
-    await client.run()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())

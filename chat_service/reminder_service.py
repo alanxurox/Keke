@@ -9,6 +9,7 @@ from config import REMINDER_FILE_PATH
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 from chat_service import MessageRecord, ChatServer
+from websocket import WebSocketMessage
 from config import REMINDER_DEBUG
 
 
@@ -191,19 +192,38 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     print(
         f"[Reminder] Created '{task_description}' with ID {new_reminder.id}\n")
 
-    # If the reminder monitor is running, add this as an active reminder
-    asyncio.create_task(reminder_service.add_active_reminder(new_reminder))
-
     return new_reminder.id
 
 
-def parse_notification(reminder: Reminder) -> MessageRecord:
+def parse_reminder_notification(reminder: Reminder) -> WebSocketMessage:
     """
     Parses a reminder into a message record.
     """
+    notification = f"""
+{'*' * 40}
+🔔 REMINDER 🔔
+Task: {reminder.task}
+Due: {reminder.due_str}
+{'*' * 40}
+"""
+    return WebSocketMessage(
+        type="system",
+        sender="system",
+        content=notification,
+        timestamp=datetime.datetime.now().isoformat(),
+    )
+
+
+def parse_reminder_message(reminder: Reminder) -> MessageRecord:
+    """
+    Parses a reminder into a message record.
+    """
+    message = f"Reminder is due: {reminder.task} due at {reminder.due_str}"
+    print(f"[Reminder] {message}\n")
     return MessageRecord(
         sender="system",
-        message=notification_format(reminder),
+        message=message,
+        timestamp=datetime.datetime.now().isoformat(),
         receivers=[reminder.agent_id]
     )
 
@@ -231,24 +251,6 @@ class ReminderFileHandler(FileSystemEventHandler):
                     lambda: asyncio.create_task(self.callback()))
 
 
-def notification_format(reminder) -> str:
-    """Displays a notification to the user.
-    Args:
-        reminder: The reminder to display
-
-    Returns:
-        str: The notification message
-    """
-    notification = f"""
-{'*' * 40}
-🔔 REMINDER 🔔
-Task: {reminder.task}
-Due: {reminder.due_str}
-{'*' * 40}
-"""
-    return notification
-
-
 class ReminderService:
     def __init__(self, chat_server: ChatServer | None = None):
         self._stop_event: asyncio.Event = asyncio.Event()
@@ -257,14 +259,15 @@ class ReminderService:
         self._file_handler = None
         self.chat_server = chat_server
 
-    def push_notification(self, reminder: Reminder):
-        print(
-            f"[Reminder] Reminder is due: {reminder.task} due at {reminder.due_str}\n")
-
+    async def push_notification(self, reminder: Reminder):
         if self.chat_server is not None:
-            message = parse_notification(reminder)
-            self.chat_server.broadcast_chat_message(message)
+            notification = parse_reminder_notification(reminder)
+            await self.chat_server.ws_server.broadcast(notification)
+            message = parse_reminder_message(reminder)
+            await self.chat_server.chat_service.send_to_chat(message)
             update_reminder(reminder.id, ReminderStatus.NOTIFIED)
+        else:
+            print(f"[Reminder] No chat server found\n")
 
     def start(self):
         """Start monitoring all pending reminders."""
@@ -324,7 +327,7 @@ class ReminderService:
             now = datetime.datetime.now()
             if now >= due_time:
                 # Reminder is already due, notify immediately
-                self.push_notification(reminder)
+                await self.push_notification(reminder)
                 return
 
             # Wait until the reminder is due
@@ -340,7 +343,7 @@ class ReminderService:
                 current_reminder = next(
                     (r for r in current_reminders if r.id == reminder.id), None)
                 if current_reminder and current_reminder.status == ReminderStatus.PENDING:
-                    self.push_notification(reminder)
+                    await self.push_notification(reminder)
 
         except ValueError:
             if REMINDER_DEBUG:

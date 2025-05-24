@@ -29,8 +29,8 @@
   - [ ] Agent account manager
   - [ ] Auto create private rooms
 - [ ] Preset-Agents
-  - [ ] Reminder manager
-  - [ ] Chat room manager (add/remove/reload agents)
+  - [x] Reminder manager
+  - [x] Chat room manager (add/remove/reload agents)
   - [ ] Agent creator
   - [ ] Online account
   - [ ] Perplexity agent
@@ -74,6 +74,16 @@ This will:
 1. Create a Python virtual environment named 'keke'
 2. Activate the virtual environment
 3. Install all project dependencies
+
+To see the demo, run:
+```bash
+make run
+```
+
+and open another terminal to run:
+```bash
+make terminal
+```
 
 
 ## Introduction
