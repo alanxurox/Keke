@@ -148,12 +148,7 @@ class ChatService:
         return re.findall(pattern, message)
 
     def _system_message(self, message: str):
-        message_record: MessageRecord = MessageRecord(
-            sender="system",
-            message=f"System: {message}",
-            receivers=["user"],
-        )
-        self.send_to_chat(message_record)
+        print(f"[System] {message}\n")
 
     def send_to_chat(self, message_record: MessageRecord) -> bool:
         """Send a message to the group chat. The message must contains at least one @mention

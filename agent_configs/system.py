@@ -50,6 +50,11 @@ Example interactions:
 - User: "Which agents are currently active?"
   → Redirect to Agent Manager
 
+# Tools
+You have access to the following tools:
+- current_time_tool: Get the current time
+- list_active_agents_tool: Provide up-to-date information about all active agents
+
 output_type: MessageRecord
 sender: str = "system"
 message: str = "the message content"
