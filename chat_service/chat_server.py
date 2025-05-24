@@ -33,8 +33,7 @@ class ChatServer:
             sender="system",
             content="Welcome to the chat! Available commands:\n" +
                    "- Type your messages and press Enter to send\n" +
-                   "- CHAT: Print the chat history\n" +
-                   "- LOG: Toggle logging\n" +
+                   "- HISTORY: Print the chat history\n" +
                    "- AGENTS: Print the list of active agents\n" +
                    "- ADD <agent_name>: Add a new agent from a preset configuration\n" +
                    "- REMOVE <agent_name>: Remove an agent\n" +
@@ -67,7 +66,7 @@ class ChatServer:
         """Handle command messages from WebSocket clients."""
         command = message.content.strip()
 
-        if command == "CHAT":
+        if command == "HISTORY":
             # Get chat history and send as WebSocket message
             for msg in self.chat_service.chat_history:
                 unread_agents = [
@@ -80,16 +79,6 @@ class ChatServer:
                     timestamp=datetime.now().isoformat()
                 )
                 await self.ws_server.broadcast(ws_msg)
-
-        elif command == "LOG":
-            self.chat_service.chat_logging = not self.chat_service.chat_logging
-            ws_msg = WebSocketMessage(
-                type="system",
-                sender="system",
-                content=f"Logging {'enabled' if self.chat_service.chat_logging else 'disabled'}",
-                timestamp=datetime.now().isoformat()
-            )
-            await self.ws_server.broadcast(ws_msg)
 
         elif command == "AGENTS":
             active_agents = self.chat_service.get_active_agents()
@@ -106,7 +95,8 @@ class ChatServer:
             ws_msg = WebSocketMessage(
                 type="system",
                 sender="system",
-                content=f"Available agent configurations: {', '.join(configs)}",
+                content=f"Available Configurations:\n" +
+                "\n".join(f"- {config}" for config in configs),
                 timestamp=datetime.now().isoformat()
             )
             await self.ws_server.broadcast(ws_msg)

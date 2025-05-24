@@ -34,7 +34,6 @@ class ChatService:
         self.agents: Dict[str, BaseAgent] = {}
         self.chat_history = []
         self.running = False
-        self.chat_logging = False
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
         self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
         self.ws_server = WebSocketServer()
@@ -42,7 +41,6 @@ class ChatService:
     def get_active_agents(self) -> List[str]:
         """Get a list of active agents."""
         active_agents = [agent_id for agent_id in self.agents.keys()]
-        print(active_agents)
         return active_agents
 
     # manage agents
@@ -143,9 +141,12 @@ class ChatService:
         # Ensure the message contains at least one @mention
 
         self.chat_history.append(message_record)
-        if self.chat_logging:
-            print(
-                f"[LOG] From {message_record.sender} to {message_record.receivers}: {message_record.message}")
+        log_message = f"Time: {message_record.timestamp}\n" + \
+            f"From: [{message_record.sender}] \n" + \
+            f"To: {message_record.receivers}\n" + \
+            f"Message: {message_record.message}"
+
+        print(log_message)
 
         self._deliver_message(message_record)
         return True
@@ -218,11 +219,9 @@ class ChatService:
             message = await self.agents[agent_id].run(chat_history=chat_history)
             self.send_to_chat(message)
             self._read_message_records(agent_id, message_records)
-
             # Mark agent as ready again
             self._handle_agent_ready(agent_id)
 
-            print()
         except Exception as e:
             print(f"Error sending message to {agent_id}: {e}")
             # Ensure agent is marked as ready even on error

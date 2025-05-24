@@ -9,7 +9,7 @@ from chat_service import ChatService
 from agent_configs import get_agent_config
 
 
-async def demonstrate_agent_collaboration(server: ChatService):
+async def demo_agent_collaboration(server: ChatService):
     """Demonstrate how system, reminder manager, and agent manager can collaborate."""
     print("\nDemonstrating agent collaboration...")
     print("Please open the system_reminders.md file to see the reminders of the agents.")
@@ -75,7 +75,7 @@ async def demonstrate_agent_collaboration(server: ChatService):
     await asyncio.sleep(15)
 
 
-async def demonstrate_hot_reload(server: ChatService):
+async def demo_hot_reload(server: ChatService):
     """Demonstrate the hot-reload capabilities of the chat service."""
     print("\nDemonstrating hot-reload capabilities...")
 

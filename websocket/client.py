@@ -44,7 +44,6 @@ class WebSocketClient:
                 message = await self.websocket.recv()
                 data = WebSocketMessage.model_validate_json(message)
                 print(f"\n[{data.type.title()}] {data.content}")
-                print("> ", end="", flush=True)
         except Exception as e:
             print(f"\nError receiving message: {e}")
             self.running = False

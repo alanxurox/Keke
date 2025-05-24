@@ -1,9 +1,7 @@
-from typing import List, Callable
 import asyncio
-from datetime import datetime
 from base_agent import BaseAgent
-from chat_service import ReminderService, MessageRecord, ChatService, ChatServer
-from chat_service import demonstrate_agent_collaboration, demonstrate_hot_reload
+from chat_service import ReminderService, ChatService, ChatServer
+from chat_service import demo_agent_collaboration, demo_hot_reload
 from agent_configs import get_agent_config
 from agent_tools import set_chat_service
 
@@ -30,8 +28,8 @@ async def main():
         chat.add_agent(BaseAgent(**config))
 
     # Run demonstrations
-    await demonstrate_agent_collaboration(server)
-    # await demonstrate_hot_reload(server)
+    await demo_agent_collaboration(server)
+    # await demo_hot_reload(server)
 
     try:
         # Keep the program running until interrupted
