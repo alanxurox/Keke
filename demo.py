@@ -1,7 +1,7 @@
 from typing import List, Callable
 from base_agent import BaseAgent
 from chat_room import ReminderService
-from chat_room import MessageRecord, ChatRoom
+from chat_room import MessageRecord, ChatService
 from chat_room.websocket_bridge import WebSocketBridge
 from chat_room.websocket_server import WebSocketMessage
 import asyncio
@@ -170,7 +170,7 @@ async def demonstrate_hot_reload(bridge: WebSocketBridge):
 
 async def main():
     # Create chat service and bridge
-    chat = ChatRoom("AI Collaboration Room")
+    chat = ChatService("AI Collaboration Room")
     chat.chat_logging = True
     bridge = WebSocketBridge(chat)
 

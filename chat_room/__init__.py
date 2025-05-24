@@ -1,7 +1,7 @@
-from chat_room.chat_room_core import ChatRoom, MessageRecord
-from chat_room.websocket_server import WebSocketServer
-from chat_room.websocket_bridge import WebSocketBridge
-from chat_room.reminder_service import ReminderService
+from .chat_service import ChatService, MessageRecord
+from .websocket_server import WebSocketServer
+from .websocket_bridge import WebSocketBridge
+from .reminder_service import ReminderService, ReminderStatus
 
-__all__ = ["ChatRoom", "WebSocketServer",
-           "WebSocketBridge", "reminder_service", "MessageRecord"]
+__all__ = ["ChatService", "MessageRecord", "WebSocketServer",
+           "WebSocketBridge", "ReminderService", "ReminderStatus"]

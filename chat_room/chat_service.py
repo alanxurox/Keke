@@ -35,7 +35,7 @@ class MessageRecord(BaseModel):
         arbitrary_types_allowed = True
 
 
-class ChatRoom:
+class ChatService:
     def __init__(self, name: str):
         self.name = name
         self.agents: Dict[str, BaseAgent] = {}

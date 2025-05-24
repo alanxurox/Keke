@@ -4,7 +4,7 @@ Test the chat_service module.
 
 import pytest
 import asyncio
-from chat_room.chat_room_core import ChatRoom, MessageRecord
+from chat_room.chat_service import ChatService, MessageRecord
 from base_agent import BaseAgent
 from agent_configs import get_agent_config
 
@@ -12,7 +12,7 @@ from agent_configs import get_agent_config
 @pytest.fixture
 def chat_service():
     """Create a ChatService instance for testing."""
-    return ChatRoom("Test Chat")
+    return ChatService("Test Chat")
 
 
 @pytest.fixture

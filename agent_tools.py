@@ -4,13 +4,13 @@ from chat_room.reminder_service import get_reminders, update_reminder, add_remin
 from agents import function_tool
 from agent_configs import list_agent_configs, get_agent_config
 from base_agent import BaseAgent
-from chat_room.chat_room_core import ChatRoom
+from chat_room import ChatService
 
 # Global chat service instance that can be set by the application
-_chat_service: Optional[ChatRoom] = None
+_chat_service: Optional[ChatService] = None
 
 
-def set_chat_service(service: ChatRoom):
+def set_chat_service(service: ChatService):
     """Set the chat service instance to be used by the tools.
 
     Args:
@@ -20,7 +20,7 @@ def set_chat_service(service: ChatRoom):
     _chat_service = service
 
 
-def get_chat_service() -> ChatRoom:
+def get_chat_service() -> ChatService:
     """Get the current chat service instance.
 
     Returns:

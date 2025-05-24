@@ -8,7 +8,7 @@ from enum import Enum
 from config import REMINDER_FILE_PATH
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
-from chat_room.chat_room_core import MessageRecord
+from chat_room import MessageRecord
 from config import REMINDER_DEBUG
 
 
@@ -19,7 +19,7 @@ class ReminderStatus(Enum):
     CANCELLED = "cancelled"
 
 
-class Reminder:
+class ReminderService:
     """
     A class to represent a reminder.
     Attributes:
@@ -39,7 +39,7 @@ class Reminder:
         self.agent_id = agent_id
 
 
-def parse_reminder_line(line: str) -> Reminder | None:
+def parse_reminder_line(line: str) -> ReminderService | None:
     """
     Parses a single line from the reminder file.
 
@@ -52,7 +52,7 @@ def parse_reminder_line(line: str) -> Reminder | None:
 
     if match:
         parts = [p.strip() for p in match.groups()]
-        return Reminder(
+        return ReminderService(
             checked=parts[0] == "x",
             id=parts[1],
             task=parts[2],
@@ -79,7 +79,7 @@ def ensure_reminder_file_exists() -> bool:
     return True
 
 
-def get_reminders() -> List[Reminder]:
+def get_reminders() -> List[ReminderService]:
     """
     Reads and parses all reminders from the markdown file.
     create the file if it doesn't exist
@@ -103,7 +103,7 @@ def get_reminders() -> List[Reminder]:
     return reminders
 
 
-def save_reminders_to_markdown(reminders: List[Reminder]) -> bool:
+def save_reminders_to_markdown(reminders: List[ReminderService]) -> bool:
     """
     Saves a list of reminders into a markdown file following the format
 
@@ -177,7 +177,7 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
         pass
 
     reminders = get_reminders()
-    new_reminder = Reminder(
+    new_reminder = ReminderService(
         id=datetime.datetime.now().strftime("%Y%m%d%H%M%S"),
         task=task_description,
         due_str=due_datetime_str,
@@ -196,7 +196,7 @@ def add_reminder(task_description: str, due_datetime_str: str, agent_id: str) ->
     return new_reminder.id
 
 
-def parse_reminder_to_message_record(reminder: Reminder) -> MessageRecord:
+def parse_reminder_to_message_record(reminder: ReminderService) -> MessageRecord:
     """
     Parses a reminder into a message record.
     """
@@ -246,7 +246,7 @@ class ReminderService:
         self._file_handler = None
         self.send_to_chat = send_to_chat
 
-    def push_notification(self, reminder: Reminder):
+    def push_notification(self, reminder: ReminderService):
         if REMINDER_DEBUG:
             display_notification(reminder)
         if self.send_to_chat is not None:

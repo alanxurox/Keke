@@ -1,14 +1,14 @@
 import asyncio
 from typing import Optional
 from chat_room.websocket_server import WebSocketServer, WebSocketMessage
-from chat_room import ChatRoom, MessageRecord
+from chat_room import ChatService, MessageRecord
 from datetime import datetime
 from agent_configs import list_agent_configs, get_agent_config
 from base_agent import BaseAgent
 
 
 class WebSocketBridge:
-    def __init__(self, chat_service: ChatRoom, host: str = "localhost", port: int = 8765):
+    def __init__(self, chat_service: ChatService, host: str = "localhost", port: int = 8765):
         self.chat_service = chat_service
         self.ws_server = WebSocketServer(host, port)
         self.running = False
