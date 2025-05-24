@@ -14,10 +14,11 @@ async def main():
     server = ChatServer(chat)
 
     # Set up reminder service
-    send_to_chat: Callable[[MessageRecord], bool] = chat.send_to_chat
-    reminder_service = ReminderService(send_to_chat)
+    reminder = ReminderService(server)
+    reminder.start()
+
+    # Set chat service for agents
     set_chat_service(chat)
-    reminder_service.start()
 
     # Start the server
     await server.start()

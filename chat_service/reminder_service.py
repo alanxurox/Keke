@@ -2,13 +2,13 @@ import time
 import datetime
 import os
 import re
-from typing import List, Callable
+from typing import List
 import asyncio
 from enum import Enum
 from config import REMINDER_FILE_PATH
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
-from chat_service import MessageRecord
+from chat_service import MessageRecord, ChatServer
 from config import REMINDER_DEBUG
 
 
@@ -239,20 +239,19 @@ def display_notification(reminder):
 
 
 class ReminderService:
-    def __init__(self, send_to_chat: Callable | None = None):
+    def __init__(self, chat_server: ChatServer | None = None):
         self._stop_event: asyncio.Event = asyncio.Event()
         self._lock = asyncio.Lock()
         self._observer = None
         self._file_handler = None
-        self.send_to_chat = send_to_chat
+        self.chat_server = chat_server
 
     def push_notification(self, reminder: ReminderService):
         if REMINDER_DEBUG:
             display_notification(reminder)
-        if self.send_to_chat is not None:
-            message: MessageRecord = parse_reminder_to_message_record(
-                reminder)
-            self.send_to_chat(message)
+        if self.chat_server is not None:
+            message: MessageRecord = parse_reminder_to_message_record(reminder)
+            self.chat_server.broadcast_chat_message(message)
             update_reminder(reminder.id, ReminderStatus.NOTIFIED)
 
     def start(self):
