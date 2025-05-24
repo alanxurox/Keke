@@ -92,12 +92,13 @@ class ChatService:
             return True
         return False
 
-    async def reload_agent(self, new_agent: BaseAgent) -> bool:
+    async def reload_agent(self, new_agent: BaseAgent, preserve_memory: bool = True) -> bool:
         """
         Hot-reload an agent with new configuration.
 
         Args:
             new_agent: The new agent instance
+            preserve_memory: If True, preserves the chat history from the old agent's memory
 
         Returns:
             bool: True if reload was successful, False otherwise
@@ -114,6 +115,12 @@ class ChatService:
                 # Mark old agent as busy before replacing
                 self._handle_agent_busy(agent_id)
 
+                # If preserving memory, transfer the chat history from old agent
+                if preserve_memory:
+                    old_agent = self.agents[agent_id]
+                    if hasattr(old_agent, 'chat_history') and hasattr(new_agent, 'chat_history'):
+                        new_agent.chat_history = old_agent.chat_history
+
                 # Update agent
                 self.agents[agent_id] = new_agent
 
@@ -125,8 +132,9 @@ class ChatService:
                 self.get_active_agents()
 
                 # Notify about reload
+                memory_status = "with preserved memory" if preserve_memory else "with fresh memory"
                 self._system_message(
-                    f"\n{agent_id} has been reloaded with new configuration.\n")
+                    f"\n{agent_id} has been reloaded {memory_status}.\n")
 
                 return True
             except Exception as e:

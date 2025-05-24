@@ -15,7 +15,7 @@
 - [x] Agent hot-reload (join and leave the chat room)
   - [x] BUG: the agent always tend to use the reminder even not necessary
   - [x] FEATURE: create cmd for reloading new agents from a different file
-  - [ ] FEATURE: restore the chat history of the agent after reloaded
+  - [x] FEATURE: restore the chat history of the agent after reloaded
   - [ ] FEATURE: sync the agents in the room to all agents
   - [x] FEATURE: add multi io output to the chat service
 - [x] Reminder system
