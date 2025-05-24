@@ -29,14 +29,14 @@ class MessageRecord(BaseModel):
 
 
 class ChatService:
-    def __init__(self, name: str):
+    def __init__(self, name: str, ws_server: WebSocketServer):
         self.name = name
         self.agents: Dict[str, BaseAgent] = {}
         self.chat_history = []
         self.running = False
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
         self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
-        self.ws_server = WebSocketServer()
+        self.ws_server = ws_server
 
     def get_active_agents(self) -> List[str]:
         """Get a list of active agents."""
@@ -144,7 +144,7 @@ class ChatService:
         log_message = f"Time: {message_record.timestamp}\n" + \
             f"From: [{message_record.sender}] \n" + \
             f"To: {message_record.receivers}\n" + \
-            f"Message: {message_record.message}"
+            f"Message: {message_record.message}\n"
 
         print(log_message)
 
@@ -167,11 +167,10 @@ class ChatService:
     def _send_to_user(self, message_records: List[MessageRecord]):
         """Parse the messages records and send the message to the user via WebSocket."""
         for message_record in message_records:
-            message = message_record.message.replace("@user", "").strip()
             ws_message = WebSocketMessage(
                 type="chat",
                 sender=message_record.sender,
-                content=message,
+                content=message_record.message,
                 timestamp=message_record.timestamp
             )
             asyncio.create_task(self.ws_server.broadcast(ws_message))

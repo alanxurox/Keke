@@ -7,16 +7,16 @@ from agent_tools import set_chat_service
 
 
 async def main():
-    # Create chat service and bridge
-    chat = ChatService("AI Collaboration Room")
-    server = ChatServer(chat)
+    # Create chat server
+    server = ChatServer()
+    chat = server.chat_service
+
+    # Set chat service for agents
+    set_chat_service(chat)
 
     # Set up reminder service
     reminder = ReminderService(server)
     reminder.start()
-
-    # Set chat service for agents
-    set_chat_service(chat)
 
     # Start the server
     await server.start()

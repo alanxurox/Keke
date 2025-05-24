@@ -48,7 +48,7 @@ demo:
 # Run terminal client
 terminal:
 	@echo "Starting terminal client..."
-	@. $(VENV)/bin/activate && python -m chat_service.terminal_client
+	@. $(VENV)/bin/activate && python -m websocket.client
 
 # Activate virtual environment
 activate:

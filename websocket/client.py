@@ -43,10 +43,26 @@ class WebSocketClient:
             while self.running:
                 message = await self.websocket.recv()
                 data = WebSocketMessage.model_validate_json(message)
-                print(f"\n[{data.type.title()}] {data.content}")
+                print(f"[{data.sender.title()}] {data.content}\n")
         except Exception as e:
             print(f"\nError receiving message: {e}")
             self.running = False
+
+    async def handle_user_input(self):
+        """Handle user input and send messages to the server."""
+
+        while self.running:
+            try:
+                user_input = await asyncio.get_event_loop().run_in_executor(None, lambda: input().strip())
+
+                if user_input.upper() == "EXIT":
+                    self.running = False
+                    break
+                else:
+                    await self.send_message("message", user_input)
+            except Exception as e:
+                print(f"\nError handling input: {e}")
+                self.running = False
 
     async def run(self):
         """Run the client."""
@@ -60,7 +76,11 @@ class WebSocketClient:
             print(f"Error running client: {e}")
             await self.disconnect()
 
-    async def handle_user_input(self):
-        """Handle user input. To be implemented by subclasses."""
-        raise NotImplementedError(
-            "Subclasses must implement handle_user_input")
+
+async def main():
+    client = WebSocketClient()
+    await client.run()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

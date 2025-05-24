@@ -7,18 +7,18 @@ from base_agent import BaseAgent
 
 
 class ChatServer:
-    def __init__(self, chat_service: ChatService, host: str = "localhost", port: int = 8765):
-        self.chat_service = chat_service
+    def __init__(self, host: str = "localhost", port: int = 8765):
         self.ws_server = WebSocketServer(host, port)
+        self.chat_service = ChatService(
+            name="Chat Server", ws_server=self.ws_server)
         self.running = False
 
     async def start(self):
-        """Start the WebSocket bridge."""
+        """Start the WebSocket server."""
         self.running = True
 
-        # Register message handlers
-        self.ws_server.register_handler("chat", self.handle_chat_message)
-        self.ws_server.register_handler("command", self.handle_command)
+        # Register message handler
+        self.ws_server.register_handler("message", self.handle_message)
 
         # Start WebSocket server
         await self.ws_server.start()
@@ -28,10 +28,9 @@ class ChatServer:
 
     async def greet_user(self):
         """Greet the user with available commands."""
-        greeting = WebSocketMessage(
-            type="system",
+        message_record = MessageRecord(
             sender="system",
-            content="Welcome to the chat! Available commands:\n" +
+            message="Welcome to the chat! Available commands:\n" +
                    "- Type your messages and press Enter to send\n" +
                    "- HISTORY: Print the chat history\n" +
                    "- AGENTS: Print the list of active agents\n" +
@@ -40,33 +39,22 @@ class ChatServer:
                    "- RELOAD <agent_name>: Reload an agent with its configuration\n" +
                    "- CONFIGS: List all available agent configurations\n" +
                    "- EXIT: Quit the chat",
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
+            receivers=["user"]
         )
-        await self.ws_server.broadcast(greeting)
+        self.chat_service.send_to_chat(message_record)
 
     async def stop(self):
         """Stop the WebSocket bridge."""
         self.running = False
         await self.ws_server.stop()
 
-    async def handle_chat_message(self, message: WebSocketMessage):
-        """Handle chat messages from WebSocket clients."""
-        # Create a message record
-        message_record = MessageRecord(
-            sender=message.sender,
-            message=message.content,
-            timestamp=message.timestamp,
-            receivers=["system"]  # Default to system for now
-        )
+    async def handle_message(self, message: WebSocketMessage):
+        """Handle all messages from WebSocket clients."""
+        content = message.content.strip()
 
-        # Send to chat service
-        self.chat_service.send_to_chat(message_record)
-
-    async def handle_command(self, message: WebSocketMessage):
-        """Handle command messages from WebSocket clients."""
-        command = message.content.strip()
-
-        if command == "HISTORY":
+        # Handle system commands
+        if content == "HISTORY":
             # Get chat history and send as WebSocket message
             for msg in self.chat_service.chat_history:
                 unread_agents = [
@@ -80,7 +68,7 @@ class ChatServer:
                 )
                 await self.ws_server.broadcast(ws_msg)
 
-        elif command == "AGENTS":
+        elif content == "AGENTS":
             active_agents = self.chat_service.get_active_agents()
             ws_msg = WebSocketMessage(
                 type="system",
@@ -90,7 +78,7 @@ class ChatServer:
             )
             await self.ws_server.broadcast(ws_msg)
 
-        elif command == "CONFIGS":
+        elif content == "CONFIGS":
             configs = list_agent_configs()
             ws_msg = WebSocketMessage(
                 type="system",
@@ -101,8 +89,8 @@ class ChatServer:
             )
             await self.ws_server.broadcast(ws_msg)
 
-        elif command.startswith("ADD "):
-            config_name = command[4:].strip()
+        elif content.startswith("ADD "):
+            config_name = content[4:].strip()
             config = get_agent_config(config_name)
             if config is None:
                 ws_msg = WebSocketMessage(
@@ -131,8 +119,8 @@ class ChatServer:
                     )
             await self.ws_server.broadcast(ws_msg)
 
-        elif command.startswith("REMOVE "):
-            agent_name = command[7:].strip()
+        elif content.startswith("REMOVE "):
+            agent_name = content[7:].strip()
             if self.chat_service.remove_agent(agent_name):
                 ws_msg = WebSocketMessage(
                     type="system",
@@ -149,8 +137,8 @@ class ChatServer:
                 )
             await self.ws_server.broadcast(ws_msg)
 
-        elif command.startswith("RELOAD "):
-            agent_name = command[7:].strip()
+        elif content.startswith("RELOAD "):
+            agent_name = content[7:].strip()
             if agent_name not in self.chat_service.agents:
                 ws_msg = WebSocketMessage(
                     type="system",
@@ -185,14 +173,18 @@ class ChatServer:
                         )
             await self.ws_server.broadcast(ws_msg)
 
-        elif command == "REMINDERS":
-            ws_msg = WebSocketMessage(
-                type="system",
-                sender="system",
-                content=str(self.chat_service.reminder_service.reminders),
-                timestamp=datetime.now().isoformat()
+        # Handle regular chat messages
+        else:
+            # Create a message record
+            message_record = MessageRecord(
+                sender=message.sender,
+                message=message.content,
+                timestamp=message.timestamp,
+                receivers=["system"]  # Default to system for now
             )
-            await self.ws_server.broadcast(ws_msg)
+
+            # Send to chat service
+            self.chat_service.send_to_chat(message_record)
 
     def broadcast_chat_message(self, message_record: MessageRecord):
         """Broadcast a chat service message to WebSocket clients."""
