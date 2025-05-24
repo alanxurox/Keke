@@ -1,5 +1,5 @@
 from chat_service import MessageRecord
-from agent_tools import agent_management_tools
+from agent_tools import agent_management_tools, base_tools
 
 # Agent Manager instructions
 AGENT_MANAGER_INSTRUCTIONS = """
@@ -51,5 +51,5 @@ AGENT_MANAGER_CONFIG = {
     "name": "agent_manager",
     "instructions": AGENT_MANAGER_INSTRUCTIONS,
     "output_type": MessageRecord,
-    "tools": agent_management_tools
+    "tools": agent_management_tools + base_tools
 }

@@ -1,5 +1,6 @@
 from chat_service import MessageRecord
 from typing import List
+from agent_tools import base_tools
 
 # System agent instructions
 SYSTEM_INSTRUCTIONS = f"""
@@ -59,4 +60,5 @@ SYSTEM_CONFIG = {
     "name": "system",
     "instructions": SYSTEM_INSTRUCTIONS,
     "output_type": MessageRecord,
+    "tools": base_tools,
 }

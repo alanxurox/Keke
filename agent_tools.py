@@ -158,13 +158,16 @@ def list_active_agents_tool() -> List[str]:
     return chat_service.get_active_agents()
 
 
-# Update the reminder_tools list to include the new agent management tools
+base_tools = [
+    current_time_tool,
+    list_active_agents_tool,
+]
+
 agent_management_tools = [
     add_agent_tool,
     remove_agent_tool,
     reload_agent_tool,
     list_agent_configs_tool,
-    list_active_agents_tool
 ]
 
 reminder_tools = [

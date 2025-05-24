@@ -1,5 +1,5 @@
 from chat_service import MessageRecord
-from agent_tools import reminder_tools
+from agent_tools import reminder_tools, base_tools
 
 # Reminder Manager agent instructions
 REMINDER_MANAGER_INSTRUCTIONS = """
@@ -41,5 +41,5 @@ REMINDER_MANAGER_CONFIG = {
     "name": "reminder_manager",
     "instructions": REMINDER_MANAGER_INSTRUCTIONS,
     "output_type": MessageRecord,
-    "tools": reminder_tools
+    "tools": reminder_tools + base_tools
 }
