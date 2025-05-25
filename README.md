@@ -7,26 +7,35 @@
   - [x] Basic agent orchestration
   - [x] Group chat functionality
   - [x] Message forwarding
+  - [x] BUG: the message to the user do not go to the terminal
+  - [x] FEATURE: update the output format: log and command
+  - [x] FEATURE: update module structure
+  - [ ] FEATURE: queue message to the user if the server is not active
+  - [x] FEATURE: improve chat history format
 - [x] Agent hot-reload (join and leave the chat room)
-  - [ ] BUG: the agent always tend to use the reminder even not necessary
-  - [ ] FEATURE: create cmd for reloading new agents from a different file
-  - [ ] FEATURE: restore the chat history of the agent after reloaded
+  - [x] BUG: the agent always tend to use the reminder even not necessary
+  - [x] FEATURE: create cmd for reloading new agents from a different file
+  - [x] FEATURE: restore the chat history of the agent after reloaded
+  - [x] FEATURE: sync the agents in the room to all agents
+  - [x] FEATURE: add multi io output to the chat service
 - [x] Reminder system
   - [x] BUG: no chat message when notifying
   - [x] BUG: current need to update real time
-  - [ ] FEATURE: recurring reminder (low priority)
-- [ ] Online chat room for agents
+  - [x] BUG: the reminder service is down!!
+  - [ ] FEATURE: recurring reminder (later)
+- [ ] Online chat room for agents (later)
   - [ ] Create uuid for chat rooms
   - [ ] Rest API wrapper
   - [ ] Agent account manager
   - [ ] Auto create private rooms
 - [ ] Preset-Agents
-  - [ ] Reminder manager
-  - [ ] Room manager (add/remove/reload agents)
+  - [x] Reminder manager
+  - [x] Chat room manager (add/remove/reload agents)
   - [ ] Agent creator
   - [ ] Online account
   - [ ] Perplexity agent
-
+  - [ ] Note-taking agent
+  - [ ] Instruction trainer agent
 
 ### Stage 2: Memory (In Progress)
 - [x] Basic agent architecture with chat history
@@ -94,6 +103,18 @@ make ambient-demo
 ```
 
 For detailed voice architecture documentation, see [README_VOICE_ARCHITECTURE.md](README_VOICE_ARCHITECTURE.md).
+
+### Chat Service Demo
+
+To see the chat service demo, run:
+```bash
+make run
+```
+
+and open another terminal to run:
+```bash
+make terminal
+```
 
 
 ## Introduction

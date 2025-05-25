@@ -14,10 +14,13 @@ setup:
 	@if [ ! -d "$(VENV)" ]; then \
 		echo "Creating virtual environment..."; \
 		$(PYTHON) -m venv $(VENV); \
+		echo "Installing dependencies..."; \
+		make activate && make install; \
+	else \
+		echo "Virtual environment already exists. Activating..."; \
+		make activate; \
 	fi
-	@echo "Installing dependencies..."
-	@. $(VENV)/bin/activate && \
-	make install
+
 # Install dependencies
 install:
 	@if [ "$(filter-out $@,$(MAKECMDGOALS))" != "" ]; then \
@@ -28,9 +31,31 @@ install:
 		pip freeze > requirements.txt; \
 	fi
 
+# Run pytest
+test:
+	@echo "Running tests..."
+	@if [ -z "$(filter-out $@,$(MAKECMDGOALS))" ]; then \
+		echo "Running all tests..."; \
+		source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest tests/*.py $(args); \
+	else \
+		source $(VENV)/bin/activate && PYTHONPATH=$$PYTHONPATH:$$(pwd) pytest tests/test_$(filter-out $@,$(MAKECMDGOALS)).py $(args); \
+	fi
+
 # Run test.py
-test: 
-	$(PYTHON) $(or $(file),test.py)
+run:
+	$(PYTHON) $(or $(filter-out $@,$(MAKECMDGOALS)),$(file),app.py)
+
+# Run terminal client
+terminal:
+	@echo "Starting terminal client..."
+	@. $(VENV)/bin/activate && python -m chat_service.chat_client
+
+# Activate virtual environment
+activate:
+	@echo "Activating virtual environment..."
+	@. $(VENV)/bin/activate && echo "Python path: $$(which python)"
+
+	# TODO: the make activate command is not working as expected.
 
 # Clean up Python cache files
 clean:
@@ -64,7 +89,7 @@ install-voice:
 # Test voice services
 test-voice:
 	@echo "Testing voice services..."
-	$(PYTHON) -c "from services import VoiceService, MemoryService, VectorStoreService; print('Voice services imported successfully')"
+	$(PYTHON) -c "from chat_service import VoiceService, MemoryService, VectorStoreService; print('Voice services imported successfully')"
 
 # Show help
 help:
@@ -73,8 +98,12 @@ help:
 	@echo "  make install <package_name>    - Install a package and update requirements.txt"
 	@echo "  make install                   - Install all dependencies from requirements.txt"
 	@echo "  make install-voice             - Install voice-specific dependencies"
-	@echo "  make test [file=test.py]        - Run specified file directly (default: test.py)"
+	@echo "  make test                      - Run all tests in tests/ directory"
+	@echo "  make test <target_file>        - Run tests for specified target file (e.g., make test my_module)"
 	@echo "  make test-voice                - Test voice services import"
+	@echo "  make run <python_file>         - Run specified file directly (default: app.py)"
+	@echo "  make terminal                  - Start the terminal client"
+	@echo "  make activate                  - Activate the virtual environment"
 	@echo "  make voice-demo                - Run voice interaction demo"
 	@echo "  make ambient-demo              - Run ambient monitoring demo"
 	@echo "  make clean                     - Remove Python cache files"
@@ -82,4 +111,4 @@ help:
 
 # Allow passing arguments to install target
 %:
-	@: 
+	@:
