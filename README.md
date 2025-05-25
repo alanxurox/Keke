@@ -46,11 +46,20 @@
 - [ ] API developer
 - [ ] API tester
 
-### Stage 5: Voice Interaction (Not Started) @alanxurox
-![Vocice Architecture](documentations/voice_architecture.pic.jpg)
-- [ ] Voice-to-text (local model)
-- [ ] Identify when to jump into conversation
-- [ ] Natural language output
+### Stage 5: Voice Interaction (Completed) @alanxurox
+![Voice Architecture](documentations/voice_architecture.pic.jpg)
+- [x] Voice-to-text (OpenAI Whisper)
+- [x] Text-to-speech (OpenAI TTS)
+- [x] Continuous voice monitoring
+- [x] Ambient conversation analysis
+- [x] Memory system with knowledge extraction
+- [x] Semantic search with vector storage
+- [x] Service-oriented architecture
+- [x] Wake word detection
+- [x] Background processing
+- [x] Demo applications
+
+**New Architecture**: Voice functionality now follows a clean service layer architecture with separate services for audio processing, memory management, and vector storage. See [Voice Architecture Documentation](README_VOICE_ARCHITECTURE.md) for details.
 
 ### Stage 6: AI with Emotion (Not Started)
 Reference: [How To Create AI with Emotion](documentations/ai-with-emotion.md)
@@ -65,6 +74,26 @@ This will:
 1. Create a Python virtual environment named 'keke'
 2. Activate the virtual environment
 3. Install all project dependencies
+
+### Voice Functionality Quick Start
+
+To get started with the new voice capabilities:
+
+```bash
+# Install voice-specific dependencies
+make install-voice
+
+# Test voice services
+make test-voice
+
+# Run voice interaction demo
+make voice-demo
+
+# Run ambient monitoring demo
+make ambient-demo
+```
+
+For detailed voice architecture documentation, see [README_VOICE_ARCHITECTURE.md](README_VOICE_ARCHITECTURE.md).
 
 
 ## Introduction

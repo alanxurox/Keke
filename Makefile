@@ -45,13 +45,38 @@ clean:
 	find . -type d -name ".coverage" -exec rm -r {} +
 
 
+# Voice demos
+voice-demo:
+	@echo "Running voice interaction demo..."
+	$(PYTHON) demos/voice_demo.py
+
+ambient-demo:
+	@echo "Running ambient monitoring demo..."
+	$(PYTHON) demos/ambient_demo.py
+
+# Install voice dependencies
+install-voice:
+	@echo "Installing voice-specific dependencies..."
+	@. $(VENV)/bin/activate && \
+	pip install langchain langchain-community langchain-core langchain-openai langchain-text-splitters faiss-cpu pyaudio soundfile speech-recognition && \
+	pip freeze > requirements.txt
+
+# Test voice services
+test-voice:
+	@echo "Testing voice services..."
+	$(PYTHON) -c "from services import VoiceService, MemoryService, VectorStoreService; print('Voice services imported successfully')"
+
 # Show help
 help:
 	@echo "Available commands:"
 	@echo "  make setup                     - Set up the development environment"
 	@echo "  make install <package_name>    - Install a package and update requirements.txt"
 	@echo "  make install                   - Install all dependencies from requirements.txt"
+	@echo "  make install-voice             - Install voice-specific dependencies"
 	@echo "  make test [file=test.py]        - Run specified file directly (default: test.py)"
+	@echo "  make test-voice                - Test voice services import"
+	@echo "  make voice-demo                - Run voice interaction demo"
+	@echo "  make ambient-demo              - Run ambient monitoring demo"
 	@echo "  make clean                     - Remove Python cache files"
 	@echo "  make help                      - Show this help message"
 

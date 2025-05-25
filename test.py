@@ -1,6 +1,7 @@
 import datetime
 from typing import List, Callable
-from services.chat_service import MessageRecord, ChatService
+from services.chat_service import ChatService
+from models import MessageRecord
 from base_agent import BaseAgent
 from services.reminder_service import get_reminders, update_reminder, add_reminder, ReminderService, ReminderStatus, Reminder
 from agents import function_tool

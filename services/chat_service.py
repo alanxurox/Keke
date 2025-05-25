@@ -6,6 +6,7 @@ from base_agent import BaseAgent
 from datetime import datetime
 from pydantic import BaseModel, Field
 from agents import TResponseInputItem
+from models import MessageRecord
 
 
 class MessageRecord(BaseModel):
