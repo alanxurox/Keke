@@ -8,31 +8,33 @@ and automatically extracts and stores important information using the service la
 
 import asyncio
 import json
-from agents import AmbientAgent
-from services import VoiceConfig, MemoryConfig, VectorStoreConfig
+from voice_agents.ambient_agent import AmbientAgent
+from chat_service.voice_service import VoiceConfig
+from chat_service.memory_service import MemoryConfig
+from chat_service.vector_store_service import VectorStoreConfig
 
 
 async def main():
     print("=== Ambient Agent Demo ===")
     print("This demo showcases ambient conversation monitoring and knowledge extraction.")
     print()
-    
+
     # Configure services
     voice_config = VoiceConfig(
         vad_threshold=0.2,
         silence_duration=2.0
     )
-    
+
     memory_config = MemoryConfig(
         memory_file="ambient_demo_memory.json",
         auto_save=True,
         processing_interval=30  # Process every 30 seconds
     )
-    
+
     vector_config = VectorStoreConfig(
         store_directory="knowledge_base/ambient_demo"
     )
-    
+
     # Create ambient agent
     agent = AmbientAgent(
         name="Ambient Monitor",
@@ -43,10 +45,10 @@ async def main():
         vector_config=vector_config,
         passive_mode=True
     )
-    
+
     print("Ambient agent created successfully!")
     print()
-    
+
     # Demo options
     while True:
         print("Ambient Demo Options:")
@@ -57,9 +59,9 @@ async def main():
         print("5. Export knowledge")
         print("6. Exit")
         print()
-        
+
         choice = input("Select an option (1-6): ").strip()
-        
+
         try:
             if choice == "1":
                 print("\n--- Ambient Monitoring (30 seconds) ---")
@@ -69,7 +71,7 @@ async def main():
                 agent.start_ambient_monitoring(duration=30)
                 print("30-second monitoring session completed.")
                 print()
-                
+
             elif choice == "2":
                 print("\n--- Ambient Monitoring (Indefinite) ---")
                 print("The agent will listen to conversations indefinitely...")
@@ -80,17 +82,17 @@ async def main():
                 except KeyboardInterrupt:
                     print("\nMonitoring stopped by user.")
                 print()
-                
+
             elif choice == "3":
                 print("\n--- Query Knowledge Base ---")
                 query = input("Enter your query: ").strip()
                 if query:
                     print("Searching knowledge base...")
                     results = await agent.query_knowledge(query)
-                    
+
                     print(f"\nResults for '{query}':")
                     print("-" * 50)
-                    
+
                     # Display memory search results
                     memory_results = results["memory_search"]
                     if any(memory_results.values()):
@@ -100,7 +102,7 @@ async def main():
                                 print(f"  {category.capitalize()}: {len(items)} items")
                                 for key, value in list(items.items())[:3]:  # Show first 3
                                     print(f"    - {key}")
-                    
+
                     # Display vector search results
                     vector_results = results["vector_search"]
                     if vector_results:
@@ -109,48 +111,48 @@ async def main():
                             print(f"  {i}. Score: {result['score']:.3f}")
                             print(f"     Summary: {result['metadata'].get('summary', 'N/A')}")
                             print(f"     Content: {result['content'][:100]}...")
-                    
+
                     if not any(memory_results.values()) and not vector_results:
                         print("No results found. Try starting ambient monitoring first.")
                 else:
                     print("No query entered.")
                 print()
-                
+
             elif choice == "4":
                 print("\n--- Knowledge Statistics ---")
                 stats = agent.get_knowledge_stats()
-                
+
                 print("Memory Statistics:")
                 for category, count in stats["memory"].items():
                     print(f"  {category.replace('_', ' ').title()}: {count}")
-                
+
                 print(f"\nVector Store Documents: {stats['vector_documents']}")
                 print(f"Total Knowledge Items: {stats['total_knowledge_items']}")
                 print()
-                
+
             elif choice == "5":
                 print("\n--- Export Knowledge ---")
                 try:
                     exported = agent.export_knowledge()
                     filename = f"ambient_knowledge_export.json"
-                    
+
                     with open(filename, 'w') as f:
                         f.write(exported)
-                    
+
                     print(f"Knowledge exported to {filename}")
                 except Exception as e:
                     print(f"Error exporting knowledge: {e}")
                 print()
-                
+
             elif choice == "6":
                 print("Saving knowledge and exiting...")
                 agent.save_knowledge()
                 break
-                
+
             else:
                 print("Invalid choice. Please select 1-6.")
                 print()
-                
+
         except KeyboardInterrupt:
             print("\nDemo interrupted by user.")
             break
@@ -164,12 +166,12 @@ if __name__ == "__main__":
     print("This agent will passively listen to conversations and extract knowledge.")
     print("Make sure you have a working microphone.")
     print()
-    
+
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
         print("\nDemo stopped by user.")
     except Exception as e:
         print(f"Demo error: {e}")
-    
-    print("Ambient demo completed.") 
+
+    print("Ambient demo completed.")

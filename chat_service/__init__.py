@@ -2,6 +2,9 @@ from .chat_service import ChatService, MessageRecord
 from .chat_server import ChatServer
 from .reminder_service import ReminderService, ReminderStatus
 from .chat_demo import demo_hot_reload, demo_agent_collaboration
+from .voice_service import VoiceService, VoiceConfig
+from .memory_service import MemoryService, MemoryConfig
+from .vector_store_service import VectorStoreService, VectorStoreConfig
 
 GREETING = """
 Welcome to the chat! Available commands:
@@ -16,4 +19,7 @@ Welcome to the chat! Available commands:
 
 __all__ = ["ChatService", "MessageRecord",
            "ChatServer", "ReminderService", "ReminderStatus",
-           "demo_hot_reload", "demo_agent_collaboration", "GREETING"]
+           "demo_hot_reload", "demo_agent_collaboration", "GREETING",
+           "VoiceService", "VoiceConfig",
+           "MemoryService", "MemoryConfig",
+           "VectorStoreService", "VectorStoreConfig"]

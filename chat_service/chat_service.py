@@ -48,11 +48,12 @@ Message: {message_record.message}
 
 
 class ChatService:
-    def __init__(self, name: str, ws_server: WebSocketServer):
+    def __init__(self, name: str, ws_server: WebSocketServer = None):
         self.name = name
         self.agents: Dict[str, BaseAgent] = {}
         self.chat_history = []
         self.running = False
+        self.chat_logging = False
         self.agent_ready_events: Dict[str, asyncio.Event] = {}
         self.agent_reload_locks: Dict[str, asyncio.Lock] = {}
         self.ws_server = ws_server
@@ -148,7 +149,14 @@ class ChatService:
         return re.findall(pattern, message)
 
     def _system_message(self, message: str):
+        message_record = MessageRecord(
+            sender="system",
+            message=f"System: {message}",
+            receivers=["user"]
+        )
+        self.chat_history.append(message_record)
         print(f"[System] {message}\n")
+        self._send_to_user([message_record])
 
     def send_to_chat(self, message_record: MessageRecord) -> bool:
         """Send a message to the group chat. The message must contains at least one @mention
@@ -183,7 +191,7 @@ class ChatService:
 
     def _send_to_user(self, message_records: List[MessageRecord]):
         """Parse the messages records and send the message to the user via WebSocket."""
-        if not self.ws_server.running:
+        if not self.ws_server or not self.ws_server.running:
             print("WebSocket server is not running. Message not sent.")
             return
 
